@@ -72,3 +72,17 @@ export function applyCareDecay(state: TamagotchiState, lastUpdated: number | und
     updatedAt: lastUpdated + hours * 3_600_000,
   };
 }
+
+export function getCareStatus(state: TamagotchiState): string {
+  if (state.energy <= 30 && state.energy <= state.food) return "쉬고 싶어요";
+  if (state.food <= 30) return "배가 고파요";
+  if (state.affection <= 30) return "관심이 필요해요";
+  return "함께 있어서 좋아요";
+}
+
+export function interactWithDecor(state: TamagotchiState, item: "flower" | "star" | "plush") {
+  if (item === "flower") return { state, message: "꽃이 예뻐요!" };
+  if (item === "star") return { state, message: "반짝반짝!" };
+  if (state.energy < 10) return { state, message: "기운이 없어요" };
+  return { state: playBuddy(state), message: "인형과 놀아요!" };
+}

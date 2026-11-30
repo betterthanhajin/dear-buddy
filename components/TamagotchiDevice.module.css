@@ -58,10 +58,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   border-bottom: 1px solid #544941;
   padding-bottom: 4%;
   font-size: clamp(11px, 3.2vw, 16px);
   font-weight: 800;
+}
+
+.careHint {
+  flex-basis: 100%;
+  margin-top: 4px;
+  font-size: clamp(10px, 2.5vw, 12px);
+  font-weight: 600;
 }
 
 .stage {
@@ -101,15 +109,54 @@
 .wallDecor {
   display: none;
   position: absolute;
+  z-index: 1;
   top: 24%;
   left: 50%;
   height: min(58%, 220px);
   aspect-ratio: 1280 / 1216;
   transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.decorHint {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 22%;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #fffaf3;
+  color: #5f4d45;
+  font-size: clamp(9px, 2.5vw, 11px);
+}
+
+.decorLayer {
+  position: absolute;
+  inset: 0;
   background: url("/tamagotchi/wall-decor.png") center / contain no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+.flowerLayer { clip-path: inset(12% 51% 51% 24%); }
+.starLayer { clip-path: inset(12% 23% 51% 52%); }
+.shelfLayer { clip-path: inset(50% 23% 15% 24%); }
+
+.decorButton {
+  position: absolute;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.decorButton:focus-visible { outline: 3px solid #7f3946; outline-offset: 2px; }
+.flowerTarget { left: 24%; top: 12%; width: 25%; height: 37%; }
+.starTarget { left: 52%; top: 12%; width: 25%; height: 37%; }
+.shelfTarget { left: 24%; top: 50%; width: 53%; height: 35%; }
+.decorReaction { animation-duration: 2s; }
 
 .idleMotion {
   position: relative;
@@ -120,6 +167,7 @@
   align-items: flex-end;
   justify-content: center;
   animation: wander 8s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .pet {
@@ -197,8 +245,15 @@
   display: grid;
   min-width: 0;
   gap: 4px;
-  font-size: clamp(8px, 2.4vw, 11px);
+  font-size: clamp(10px, 2.8vw, 12px);
   font-weight: 800;
+}
+
+.statHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  white-space: nowrap;
 }
 
 .stat i {
@@ -245,6 +300,18 @@
 .control:not(:disabled) {
   cursor: pointer;
 }
+
+.foodIcon {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #ffa6ac, #f38391 72%);
+  color: #a93f50;
+}
+
+.foodIcon svg { width: 75%; height: 75%; }
 
 .controlLabel {
   position: absolute;
@@ -395,6 +462,7 @@
   }
 
   .wallDecor { display: block; }
+  .decorHint { display: block; }
   .desktopFrame { display: none; }
   .mobileFrame { display: block; }
 

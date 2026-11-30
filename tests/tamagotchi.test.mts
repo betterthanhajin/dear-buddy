@@ -10,6 +10,8 @@ import {
   playBuddy,
   restBuddy,
   applyCareDecay,
+  getCareStatus,
+  interactWithDecor,
 } from "../lib/tamagotchi.ts";
 
 test("petBuddy increases affection and advances the reaction sequence", () => {
@@ -92,4 +94,29 @@ test("a legacy or invalid timestamp starts tracking without retroactive decay", 
     const result = applyCareDecay(INITIAL_TAMAGOTCHI_STATE, timestamp, 123_456);
     assert.deepEqual(result, { state: INITIAL_TAMAGOTCHI_STATE, updatedAt: 123_456 });
   }
+});
+
+test("care status highlights the most urgent need", () => {
+  assert.equal(getCareStatus({ ...INITIAL_TAMAGOTCHI_STATE, food: 20, energy: 50 }), "배가 고파요");
+  assert.equal(getCareStatus({ ...INITIAL_TAMAGOTCHI_STATE, food: 25, energy: 15 }), "쉬고 싶어요");
+  assert.equal(getCareStatus({ ...INITIAL_TAMAGOTCHI_STATE, affection: 20 }), "관심이 필요해요");
+  assert.equal(getCareStatus(INITIAL_TAMAGOTCHI_STATE), "함께 있어서 좋아요");
+});
+
+test("wall pictures respond without changing care stats", () => {
+  const flower = interactWithDecor(INITIAL_TAMAGOTCHI_STATE, "flower");
+  const star = interactWithDecor(INITIAL_TAMAGOTCHI_STATE, "star");
+  assert.equal(flower.state, INITIAL_TAMAGOTCHI_STATE);
+  assert.equal(star.state, INITIAL_TAMAGOTCHI_STATE);
+  assert.notEqual(flower.message, star.message);
+});
+
+test("playing with the plush uses the normal play rules", () => {
+  const playful = interactWithDecor(INITIAL_TAMAGOTCHI_STATE, "plush");
+  assert.equal(playful.state.energy, INITIAL_TAMAGOTCHI_STATE.energy - 10);
+  assert.equal(playful.state.affection, INITIAL_TAMAGOTCHI_STATE.affection + 2);
+  const tired = { ...INITIAL_TAMAGOTCHI_STATE, energy: 5 };
+  const result = interactWithDecor(tired, "plush");
+  assert.equal(result.state, tired);
+  assert.equal(result.message, "기운이 없어요");
 });

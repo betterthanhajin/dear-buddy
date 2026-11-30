@@ -43,7 +43,7 @@
   display: grid;
   width: 73.2%;
   height: 55.2%;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   overflow: hidden;
   border: 2px solid #302824;
   border-radius: 15% / 12%;
@@ -52,6 +52,15 @@
   color: #2f2824;
   image-rendering: pixelated;
   padding: 5.5% 6% 6%;
+}
+
+.screen::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgb(76 91 93 / 6%) 4px 5px);
+  pointer-events: none;
 }
 
 .hud {
@@ -71,6 +80,79 @@
   font-size: clamp(10px, 2.5vw, 12px);
   font-weight: 600;
 }
+
+.backHome {
+  border: 1px solid #b69383;
+  border-radius: 5px;
+  background: #fff4ec;
+  padding: 2px 5px;
+  color: #4e3a32;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.viewTitle { font-size: clamp(10px, 2.6vw, 13px); }
+
+.careScreen {
+  container-type: size;
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: repeating-linear-gradient(to bottom, #f6eee5 0 2px, #e7f0ed 3px 4px);
+  padding: 5px;
+  text-align: center;
+}
+
+.careScreen_rest { background: repeating-linear-gradient(to bottom, #e6e8f4 0 2px, #d8e2f4 3px 4px); }
+.careDescription { margin: 0; color: #594a43; font-size: clamp(10px, 2.6vw, 13px); font-weight: 700; }
+.careIllustration {
+  width: min(80%, 200px, 55cqh);
+  aspect-ratio: 1;
+  flex: none;
+  background-image: url("/tamagotchi/care-scenes.png");
+  background-repeat: no-repeat;
+  background-size: 300% 100%;
+  image-rendering: pixelated;
+}
+.careIllustration_feed { background-position: 0% 0; }
+.careIllustration_play { background-position: 50% 0; }
+.careIllustration_rest { background-position: 100% 0; }
+.careScreenMessage { min-height: 1.2em; margin: 2px 0; color: #7f3946; font-size: clamp(10px, 2.6vw, 13px); font-weight: 800; }
+.careAction {
+  min-width: 45%;
+  border: 1px solid #8c655d;
+  border-radius: 6px;
+  background: #f8d4d2;
+  padding: 6px 10px;
+  color: #4e3a32;
+  font: inherit;
+  font-size: clamp(11px, 2.8vw, 13px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.careScreen_rest .careAction { background: #cbdaf0; }
+.careAction:disabled { opacity: .65; }
+.careAction:focus-visible, .careNav button:focus-visible, .backHome:focus-visible { outline: 3px solid #7f3946; outline-offset: 2px; }
+.careNav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 7px; }
+.careNav button {
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid #c2a69b;
+  border-radius: 5px;
+  background: #fff4ec;
+  padding: 4px 0;
+  color: #5f4d45;
+  font: inherit;
+  font-size: clamp(9px, 2.4vw, 11px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.careNav button[aria-current="page"] { background: #f8d4d2; border-color: #b4757e; color: #713d47; }
 
 .stage {
   position: relative;

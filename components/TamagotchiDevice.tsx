@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import RoomDecor from "@/components/RoomDecor";
+import CareScreenView from "@/components/CareScreenView";
 import { useEffect, useState } from "react";
 
-import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, feedBuddy, getCareStatus, getFeedFeedback, interactWithDecor, petBuddy, playBuddy, restBuddy, restoreTamagotchiState } from "@/lib/tamagotchi";
+import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, applyCareScreenAction, getCareStatus, interactWithDecor, petBuddy, restoreTamagotchiState, type CareScreen } from "@/lib/tamagotchi";
 
 import styles from "./TamagotchiDevice.module.css";
 
@@ -20,6 +21,8 @@ export default function TamagotchiDevice() {
   const [ready, setReady] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [view, setView] = useState<"home" | CareScreen>("home");
+  const [viewFeedback, setViewFeedback] = useState("");
   const [showDecorHint, setShowDecorHint] = useState(true);
   const [resting, setResting] = useState(false);
   const [careMessage, setCareMessage] = useState("");
@@ -80,6 +83,28 @@ export default function TamagotchiDevice() {
     };
   }, [lastUpdated, ready]);
 
+  const selectView = (nextView: "home" | CareScreen) => {
+    setView(nextView);
+    setViewFeedback("");
+    setMenuOpen(false);
+  };
+
+  const handleScreenAction = () => {
+    if (view === "home") return;
+    const result = applyCareScreenAction(state, view);
+    setState(result.state);
+    setLastAction(view);
+    setViewFeedback(result.message);
+    if (view === "feed") {
+      setFeedMessage(result.message);
+      setFeedSequence((sequence) => sequence + 1);
+    } else {
+      setCareMessage(result.message);
+      setCareSequence((sequence) => sequence + 1);
+      if (view === "rest" && state.energy < 100) setResting(true);
+    }
+  };
+
   const handleDecor = (item: "flower" | "star" | "plush") => {
     const result = interactWithDecor(state, item);
     setLastAction("decor");
@@ -111,7 +136,8 @@ export default function TamagotchiDevice() {
 
         <div className={styles.screen}>
           <header className={styles.hud}>
-            <span>Lv.01</span>
+            {view === "home" ? <span>Lv.01</span> : <button className={styles.backHome} type="button" onClick={() => selectView("home")}>홈</button>}
+            {view !== "home" ? <strong className={styles.viewTitle}>{view === "feed" ? "밥주기" : view === "play" ? "놀아주기" : "잠자기"}</strong> : null}
             <span>LOVE {state.affection}</span>
             <span className={styles.careHint}>{ready ? getCareStatus(state) : "버디를 살펴보고 있어요"}</span>
           </header>
@@ -127,6 +153,7 @@ export default function TamagotchiDevice() {
               : ""}
           </span>
 
+          {view === "home" ? (
           <div className={styles.stage}>
             {showDecorHint ? <span className={styles.decorHint}>소품을 눌러보거나 끌어보세요</span> : null}
             <RoomDecor enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
@@ -153,23 +180,18 @@ export default function TamagotchiDevice() {
             {menuOpen ? (
               <div className={styles.careMenu} role="group" aria-label="돌봄 선택">
                 <button type="button" onClick={() => {
-                  setLastAction("play");
-                  setCareMessage(state.energy < 10 ? "기운이 없어요" : "신나게 놀아요!");
-                  setCareSequence((value) => value + 1);
-                  setState(playBuddy);
-                  setMenuOpen(false);
+                  selectView("play");
                 }}>놀아주기</button>
                 <button type="button" onClick={() => {
-                  setLastAction("rest");
-                  setCareMessage(state.energy >= 100 ? "기운이 가득해요" : "잘 자요!");
-                  setCareSequence((value) => value + 1);
-                  if (state.energy < 100) setResting(true);
-                  setState(restBuddy);
-                  setMenuOpen(false);
+                  selectView("rest");
                 }}>재우기</button>
               </div>
             ) : null}
           </div>
+
+          ) : (
+            <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={handleScreenAction} />
+          )}
 
           <div aria-label="버디 상태" className={styles.stats}>
             {stats.map((stat) => {
@@ -195,18 +217,20 @@ export default function TamagotchiDevice() {
               );
             })}
           </div>
+          <nav className={styles.careNav} aria-label="돌봄 화면">
+            {([
+              ["home", "홈"], ["feed", "밥"], ["play", "놀이"], ["rest", "잠"],
+            ] as const).map(([key, label]) => (
+              <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => selectView(key)}>{label}</button>
+            ))}
+          </nav>
         </div>
 
         <button
           aria-label="밥주기"
           className={`${styles.control} ${styles.menuControl}`}
           disabled={!ready || resting}
-          onClick={() => {
-            setLastAction("feed");
-            setFeedMessage(getFeedFeedback(state.food).message);
-            setFeedSequence((sequence) => sequence + 1);
-            setState(feedBuddy);
-          }}
+          onClick={() => selectView("feed")}
           type="button"
         >
           <span aria-hidden="true" className={styles.foodIcon}>
@@ -221,7 +245,7 @@ export default function TamagotchiDevice() {
           aria-label="버디 쓰다듬기"
           className={`${styles.control} ${styles.loveControl}`}
           disabled={!ready || resting}
-          onClick={() => { setLastAction("pet"); setState(petBuddy); }}
+          onClick={() => { selectView("home"); setLastAction("pet"); setState(petBuddy); }}
           type="button"
         ><span className={styles.controlLabel}>쓰다듬기</span></button>
         <button
@@ -229,7 +253,7 @@ export default function TamagotchiDevice() {
           aria-expanded={menuOpen}
           className={`${styles.control} ${styles.moreControl}`}
           disabled={!ready || resting}
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => { setView("home"); setMenuOpen((open) => !open); }}
           type="button"
         ><span className={styles.controlLabel}>놀이·잠</span></button>
       </section>

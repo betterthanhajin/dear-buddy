@@ -12,6 +12,7 @@ import {
   applyCareDecay,
   getCareStatus,
   interactWithDecor,
+  applyCareScreenAction,
 } from "../lib/tamagotchi.ts";
 
 test("petBuddy increases affection and advances the reaction sequence", () => {
@@ -119,4 +120,16 @@ test("playing with the plush uses the normal play rules", () => {
   const result = interactWithDecor(tired, "plush");
   assert.equal(result.state, tired);
   assert.equal(result.message, "기운이 없어요");
+});
+
+test("care screens apply the existing care rules and explain unavailable actions", () => {
+  const fed = applyCareScreenAction(INITIAL_TAMAGOTCHI_STATE, "feed");
+  assert.equal(fed.state.food, 82);
+  assert.equal(fed.message, "냠냠! +10");
+  const played = applyCareScreenAction(INITIAL_TAMAGOTCHI_STATE, "play");
+  assert.equal(played.state.energy, 54);
+  const tired = { ...INITIAL_TAMAGOTCHI_STATE, energy: 5 };
+  assert.equal(applyCareScreenAction(tired, "play").message, "기운이 없어요");
+  assert.equal(applyCareScreenAction(tired, "rest").state.energy, 25);
+  assert.equal(applyCareScreenAction({ ...tired, energy: 100 }, "rest").message, "기운이 가득해요");
 });

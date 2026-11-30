@@ -86,3 +86,11 @@ export function interactWithDecor(state: TamagotchiState, item: "flower" | "star
   if (state.energy < 10) return { state, message: "기운이 없어요" };
   return { state: playBuddy(state), message: "인형과 놀아요!" };
 }
+
+export type CareScreen = "feed" | "play" | "rest";
+
+export function applyCareScreenAction(state: TamagotchiState, action: CareScreen) {
+  if (action === "feed") return { state: feedBuddy(state), message: getFeedFeedback(state.food).message };
+  if (action === "play") return { state: playBuddy(state), message: state.energy < 10 ? "기운이 없어요" : "신나게 놀아요!" };
+  return { state: restBuddy(state), message: state.energy >= 100 ? "기운이 가득해요" : "잘 자요!" };
+}

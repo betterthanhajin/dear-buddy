@@ -12,9 +12,9 @@ test("the tamagotchi device exposes the three physical controls", () => {
     "utf8",
   );
 
-  assert.match(source, /aria-label="메뉴 버튼 준비 중"/);
+  assert.match(source, /aria-label="밥주기"/);
   assert.match(source, /aria-label="버디 쓰다듬기"/);
-  assert.match(source, /aria-label="더보기 버튼 준비 중"/);
+  assert.match(source, /aria-label="돌봄 메뉴"/);
 });
 
 test("the center physical control applies petBuddy to component state", () => {
@@ -23,7 +23,7 @@ test("the center physical control applies petBuddy to component state", () => {
     "utf8",
   );
 
-  assert.match(source, /onClick=\{\(\) => setState\(petBuddy\)\}/);
+  assert.match(source, /setState\(petBuddy\)/);
   assert.match(source, /LOVE \{state\.affection\}/);
   assert.match(source, /state\.reactionId > 0/);
 });
@@ -35,7 +35,8 @@ test("the tamagotchi device uses the supplied frame and generated pet assets", (
   );
 
   assert.match(source, /\/tamagotchi\/tv-frame\.png/);
-  assert.match(source, /\/tamagotchi\/idle-pet\.png/);
+  const styles = readFileSync(resolve(repoRoot, "components/TamagotchiDevice.module.css"), "utf8");
+  assert.match(styles, /\/tamagotchi\/walk-cycle\.png/);
 });
 
 test("the animated pet and reaction use distinct React keys", () => {
@@ -45,7 +46,7 @@ test("the animated pet and reaction use distinct React keys", () => {
   );
 
   assert.match(source, /key={`pet-\${state\.reactionId}`}/);
-  assert.match(source, /key={`reaction-\${state\.reactionId}`}/);
+  assert.match(source, /key={`reaction-\${state\.reactionId}-\${feedSequence}-\${careSequence}`}/);
 });
 
 test("the tamagotchi state is exposed to assistive technology", () => {
@@ -66,7 +67,7 @@ test("short viewports and reduced motion keep the device bounded", () => {
     "utf8",
   );
 
-  assert.match(source, /calc\(\(100svh - 32px\) \* 2 \/ 3\)/);
+  assert.match(source, /calc\(\(100svh - 16px\) \* 2 \/ 3\)/);
   assert.match(
     source,
     /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.reaction\s*{[\s\S]*?display: none;/,

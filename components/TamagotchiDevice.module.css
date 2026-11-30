@@ -4,14 +4,14 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 16px;
+  padding: 8px;
   background: #f7f0e8;
   font-family: var(--font-geist-mono), "Courier New", monospace;
 }
 
 .device {
   position: relative;
-  width: min(100%, 420px);
+  width: min(100%, 520px, calc((100svh - 16px) * 2 / 3));
   aspect-ratio: 2 / 3;
   flex: none;
 }
@@ -32,6 +32,8 @@
   pointer-events: none;
   user-select: none;
 }
+
+.mobileFrame { display: none; }
 
 .screen {
   position: absolute;
@@ -69,21 +71,108 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background-color: rgb(252 236 222);
+}
+
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-image: url("/tamagotchi/cozy-room.png");
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  pointer-events: none;
+}
+
+.stage::before {
+  top: 0;
+  aspect-ratio: 1086 / 470;
+  background-position: center top;
+}
+
+.stage::after {
+  bottom: 0;
+  aspect-ratio: 1086 / 350;
+  background-position: center bottom;
+}
+
+.wallDecor {
+  display: none;
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  height: min(58%, 220px);
+  aspect-ratio: 1280 / 1216;
+  transform: translateX(-50%);
+  background: url("/tamagotchi/wall-decor.png") center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.idleMotion {
+  position: relative;
+  z-index: 1;
+  width: 88%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: wander 8s ease-in-out infinite;
 }
 
 .pet {
-  width: 88%;
-  height: auto;
-  object-fit: contain;
+  width: 65%;
+  aspect-ratio: 3 / 4;
+  margin-bottom: -8%;
+  background-image: url("/tamagotchi/walk-cycle.png");
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
+  animation: walk-frames 8s steps(1, end) infinite, sprite-sheet 8s steps(1, end) infinite;
 }
 
+.restingMotion { animation: none; }
+
+.sleeping {
+  animation: none;
+  background-image: url("/tamagotchi/idle-expressions.png");
+  background-position: 33.333% 0;
+}
+
+.careMenu {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  bottom: 4%;
+  border: 1px solid #5f4d45;
+  border-radius: 10px;
+  background: #fffaf3;
+  padding: 6px;
+}
+
+.careMenu button {
+  border: 1px solid #5f4d45;
+  border-radius: 6px;
+  background: #fff0ef;
+  padding: 6px 8px;
+  color: #302824;
+  font-size: clamp(10px, 2.5vw, 12px);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.careMenu button:focus-visible { outline: 3px solid #7f3946; }
+
 .petReacting {
-  animation: pet-bounce 480ms ease-out both;
+  animation: walk-frames 8s steps(1, end) infinite, sprite-sheet 8s steps(1, end) infinite, pet-bounce 480ms ease-out;
 }
 
 .reaction {
   position: absolute;
+  z-index: 2;
   top: 12%;
   right: 5%;
   border: 1px solid #5f4d45;
@@ -157,6 +246,17 @@
   cursor: pointer;
 }
 
+.controlLabel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #302824;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .menuControl {
   left: 12.3%;
 }
@@ -167,6 +267,80 @@
 
 .moreControl {
   right: 12.3%;
+}
+
+
+@keyframes wander {
+  0%, 8% { transform: translateX(-18%) scaleX(1); }
+  45% { transform: translateX(18%) scaleX(1); animation-timing-function: steps(1, end); }
+  50%, 58% { transform: translateX(18%) scaleX(-1); }
+  95% { transform: translateX(-18%) scaleX(-1); animation-timing-function: steps(1, end); }
+  100% { transform: translateX(-18%) scaleX(1); }
+}
+
+@keyframes walk-frames {
+  0%, 2% { background-position: 0% 0; }
+  3% { background-position: 33.333% 0; }
+  4% { background-position: 0% 0; }
+  5% { background-position: 66.667% 0; }
+  8% { background-position: 0% 0; }
+  11% { background-position: 33.333% 0; }
+  14% { background-position: 66.667% 0; }
+  17% { background-position: 100% 0; }
+  20% { background-position: 0% 0; }
+  23% { background-position: 33.333% 0; }
+  26% { background-position: 66.667% 0; }
+  29% { background-position: 100% 0; }
+  32% { background-position: 0% 0; }
+  35% { background-position: 33.333% 0; }
+  38% { background-position: 66.667% 0; }
+  41% { background-position: 100% 0; }
+  45% { background-position: 0% 0; }
+  49% { background-position: 33.333% 0; }
+  50% { background-position: 0% 0; }
+  54% { background-position: 66.667% 0; }
+  58% { background-position: 0% 0; }
+  61% { background-position: 33.333% 0; }
+  64% { background-position: 66.667% 0; }
+  67% { background-position: 100% 0; }
+  70% { background-position: 0% 0; }
+  73% { background-position: 33.333% 0; }
+  76% { background-position: 66.667% 0; }
+  79% { background-position: 100% 0; }
+  82% { background-position: 0% 0; }
+  85% { background-position: 33.333% 0; }
+  88% { background-position: 66.667% 0; }
+  91% { background-position: 100% 0; }
+  95%, 100% { background-position: 0% 0; }
+}
+
+@keyframes sprite-sheet {
+  0% { background-image: url("/tamagotchi/idle-expressions.png"); }
+  8% { background-image: url("/tamagotchi/walk-cycle.png"); }
+  45% { background-image: url("/tamagotchi/idle-expressions.png"); }
+  58% { background-image: url("/tamagotchi/walk-cycle.png"); }
+  95%, 100% { background-image: url("/tamagotchi/idle-expressions.png"); }
+}
+
+.foodTreat {
+  position: absolute;
+  z-index: 2;
+  left: 52%;
+  bottom: 16%;
+  width: 15%;
+  aspect-ratio: 1.5;
+  border: 2px solid #5f4d45;
+  border-radius: 50%;
+  background: #e7b674;
+  pointer-events: none;
+  animation: food-offer 900ms ease-in both;
+}
+
+@keyframes food-offer {
+  0% { opacity: 0; transform: translate(50%, 35%) scale(.6); }
+  30% { opacity: 1; transform: translate(0, 0) scale(1); }
+  75% { opacity: 1; transform: translate(-15%, -45%) scale(.7); }
+  100% { opacity: 0; transform: translate(-15%, -65%) scale(.2); }
 }
 
 @keyframes reaction-pop {
@@ -202,13 +376,44 @@
     display: none;
   }
 
-  .petReacting {
+  .idleMotion,
+  .pet,
+  .petReacting,
+  .foodTreat {
     animation: none;
+  }
+
+  .foodTreat {
+    display: none;
   }
 }
 
-@media (max-height: 700px) {
+@media (max-width: 767px) and (max-aspect-ratio: 3 / 5) {
   .device {
-    width: min(100%, 360px, calc((100svh - 32px) * 2 / 3));
+    width: min(100%, calc((100svh - 16px) * 852 / 1846));
+    aspect-ratio: 852 / 1846;
   }
+
+  .wallDecor { display: block; }
+  .desktopFrame { display: none; }
+  .mobileFrame { display: block; }
+
+  .screen {
+    top: 7.3%;
+    left: 12.5%;
+    width: 75%;
+    height: 74.7%;
+    border-radius: 15% / 7%;
+  }
+
+  .control {
+    top: 87%;
+    width: 19%;
+    height: 8.8%;
+    aspect-ratio: auto;
+  }
+
+  .menuControl { left: 12.4%; }
+  .loveControl { left: 39.8%; }
+  .moreControl { right: 14.2%; }
 }

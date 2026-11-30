@@ -1,10 +1,14 @@
 export type TamagotchiState = {
   affection: number;
+  food: number;
+  energy: number;
   reactionId: number;
 };
 
 export const INITIAL_TAMAGOTCHI_STATE: TamagotchiState = {
   affection: 87,
+  food: 72,
+  energy: 64,
   reactionId: 0,
 };
 
@@ -14,7 +18,44 @@ export function petBuddy(state: TamagotchiState): TamagotchiState {
   }
 
   return {
+    ...state,
     affection: state.affection + 1,
     reactionId: state.reactionId + 1,
   };
+}
+
+export function feedBuddy(state: TamagotchiState): TamagotchiState {
+  if (state.food >= 100) return state;
+  return { ...state, food: Math.min(100, state.food + 10), reactionId: state.reactionId + 1 };
+}
+
+export function restoreTamagotchiState(value: string | null): TamagotchiState {
+  try {
+    const saved: unknown = JSON.parse(value ?? "null");
+    if (!saved || typeof saved !== "object") return INITIAL_TAMAGOTCHI_STATE;
+    const { food, affection, energy = 64 } = saved as Record<string, unknown>;
+    if (typeof food !== "number" || !Number.isFinite(food) || food < 0 || food > 100 ||
+        typeof affection !== "number" || !Number.isFinite(affection) || affection < 0 || affection > 99) {
+      return INITIAL_TAMAGOTCHI_STATE;
+    }
+    if (typeof energy !== "number" || !Number.isFinite(energy) || energy < 0 || energy > 100) return INITIAL_TAMAGOTCHI_STATE;
+    return { food, affection, energy, reactionId: 0 };
+  } catch {
+    return INITIAL_TAMAGOTCHI_STATE;
+  }
+}
+
+export function getFeedFeedback(food: number) {
+  const increase = Math.min(10, Math.max(0, 100 - food));
+  return { increase, message: increase ? `냠냠! +${increase}` : "배불러요!" };
+}
+
+export function playBuddy(state: TamagotchiState): TamagotchiState {
+  if (state.energy < 10) return state;
+  return { ...state, energy: state.energy - 10, affection: Math.min(99, state.affection + 2), reactionId: state.reactionId + 1 };
+}
+
+export function restBuddy(state: TamagotchiState): TamagotchiState {
+  if (state.energy >= 100) return state;
+  return { ...state, energy: Math.min(100, state.energy + 20), reactionId: state.reactionId + 1 };
 }

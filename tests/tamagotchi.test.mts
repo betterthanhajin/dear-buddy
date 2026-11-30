@@ -9,6 +9,7 @@ import {
   getFeedFeedback,
   playBuddy,
   restBuddy,
+  applyCareDecay,
 } from "../lib/tamagotchi.ts";
 
 test("petBuddy increases affection and advances the reaction sequence", () => {
@@ -67,4 +68,28 @@ test("rest restores energy without exceeding 100", () => {
 test("legacy saves acquire default energy while newer saves restore it", () => {
   assert.equal(restoreTamagotchiState('{"food":82,"affection":90}').energy, 64);
   assert.equal(restoreTamagotchiState('{"food":82,"affection":90,"energy":12}').energy, 12);
+});
+
+test("care levels decrease with elapsed whole hours and retain fractional time", () => {
+  const result = applyCareDecay(INITIAL_TAMAGOTCHI_STATE, 1_000_000, 1_000_000 + 3.5 * 3_600_000);
+  assert.equal(result.state.food, 69);
+  assert.equal(result.state.energy, 61);
+  assert.equal(result.state.affection, 87);
+  assert.equal(result.updatedAt, 1_000_000 + 3 * 3_600_000);
+});
+
+test("care levels never fall below 10 and future clocks reset safely", () => {
+  const low = { ...INITIAL_TAMAGOTCHI_STATE, food: 12, energy: 11 };
+  const result = applyCareDecay(low, 1_000, 1_000 + 8 * 3_600_000);
+  assert.equal(result.state.food, 10);
+  assert.equal(result.state.energy, 10);
+  const future = applyCareDecay(low, 9_000, 1_000);
+  assert.deepEqual(future, { state: low, updatedAt: 1_000 });
+});
+
+test("a legacy or invalid timestamp starts tracking without retroactive decay", () => {
+  for (const timestamp of [undefined, NaN, -1]) {
+    const result = applyCareDecay(INITIAL_TAMAGOTCHI_STATE, timestamp, 123_456);
+    assert.deepEqual(result, { state: INITIAL_TAMAGOTCHI_STATE, updatedAt: 123_456 });
+  }
 });

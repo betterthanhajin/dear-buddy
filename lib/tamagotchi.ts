@@ -59,3 +59,16 @@ export function restBuddy(state: TamagotchiState): TamagotchiState {
   if (state.energy >= 100) return state;
   return { ...state, energy: Math.min(100, state.energy + 20), reactionId: state.reactionId + 1 };
 }
+
+export function applyCareDecay(state: TamagotchiState, lastUpdated: number | undefined, now: number) {
+  if (typeof lastUpdated !== "number" || !Number.isFinite(lastUpdated) || lastUpdated < 0 || lastUpdated > now) {
+    return { state, updatedAt: now };
+  }
+  const hours = Math.floor((now - lastUpdated) / 3_600_000);
+  if (hours === 0) return { state, updatedAt: lastUpdated };
+  const decrease = (value: number) => Math.min(value, Math.max(10, value - hours));
+  return {
+    state: { ...state, food: decrease(state.food), energy: decrease(state.energy) },
+    updatedAt: lastUpdated + hours * 3_600_000,
+  };
+}

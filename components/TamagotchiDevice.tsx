@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import { INITIAL_TAMAGOTCHI_STATE, feedBuddy, getFeedFeedback, petBuddy, playBuddy, restBuddy, restoreTamagotchiState } from "@/lib/tamagotchi";
+import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, feedBuddy, getFeedFeedback, petBuddy, playBuddy, restBuddy, restoreTamagotchiState } from "@/lib/tamagotchi";
 
 import styles from "./TamagotchiDevice.module.css";
 
@@ -17,6 +17,7 @@ export default function TamagotchiDevice() {
   const [state, setState] = useState(INITIAL_TAMAGOTCHI_STATE);
   const [lastAction, setLastAction] = useState<"pet" | "feed" | "play" | "rest">("pet");
   const [ready, setReady] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resting, setResting] = useState(false);
   const [careMessage, setCareMessage] = useState("");
@@ -34,9 +35,18 @@ export default function TamagotchiDevice() {
     Promise.resolve().then(() => {
       if (!active) return;
       try {
-        setState(restoreTamagotchiState(localStorage.getItem("dear-buddy.tamagotchi.v1")));
+        const saved = localStorage.getItem("dear-buddy.tamagotchi.v1");
+        let timestamp: number | undefined;
+        try {
+          const parsed: unknown = JSON.parse(saved ?? "null");
+          if (parsed && typeof parsed === "object" && "lastUpdated" in parsed && typeof parsed.lastUpdated === "number") timestamp = parsed.lastUpdated;
+        } catch { /* Invalid saves use the default state. */ }
+        const restored = applyCareDecay(restoreTamagotchiState(saved), timestamp, Date.now());
+        setState(restored.state);
+        setLastUpdated(restored.updatedAt);
       } catch {
         setStorageWarning("이 브라우저에서는 상태를 저장할 수 없어요.");
+        setLastUpdated(Date.now());
       }
       setReady(true);
     });
@@ -45,11 +55,28 @@ export default function TamagotchiDevice() {
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem("dear-buddy.tamagotchi.v1", JSON.stringify({ food: state.food, affection: state.affection, energy: state.energy }));
+      localStorage.setItem("dear-buddy.tamagotchi.v1", JSON.stringify({ food: state.food, affection: state.affection, energy: state.energy, lastUpdated }));
     } catch {
       Promise.resolve().then(() => setStorageWarning("버디 상태를 저장하지 못했어요."));
     }
-  }, [state.food, state.affection, state.energy, ready]);
+  }, [state.food, state.affection, state.energy, lastUpdated, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const updateCare = () => {
+      const now = Date.now();
+      const checkpoint = applyCareDecay(INITIAL_TAMAGOTCHI_STATE, lastUpdated, now).updatedAt;
+      if (checkpoint === lastUpdated) return;
+      setState((current) => applyCareDecay(current, lastUpdated, now).state);
+      setLastUpdated(checkpoint);
+    };
+    const timer = setInterval(updateCare, 60_000);
+    document.addEventListener("visibilitychange", updateCare);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", updateCare);
+    };
+  }, [lastUpdated, ready]);
 
   return (
     <main className={styles.page}>

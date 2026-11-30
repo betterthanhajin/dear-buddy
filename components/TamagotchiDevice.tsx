@@ -227,6 +227,7 @@ export default function TamagotchiDevice() {
               <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => selectView(key)}>{label}</button>
             ))}
             <Link href="/decorate">꾸미기</Link>
+            <Link href="/shop">상점</Link>
           </nav>
         </div>
 

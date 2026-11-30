@@ -2,6 +2,10 @@ import type { ItemId } from '@/lib/decor-catalog';
 import { CATALOG } from '@/lib/decor-catalog';
 
 export default function DecorArt({ id }: { id: ItemId }) {
+  if (id === 'cloud-bed' || id === 'shop-ball') {
+    const y = id === 'cloud-bed' ? -512 : 0;
+    return <svg viewBox="0 0 512 512" aria-hidden="true"><image href="/tamagotchi/shop-items.png" x={-512} y={y} width={1536} height={1024} /></svg>;
+  }
   const item = CATALOG.find(entry => entry.id === id)!;
   const color = item.color;
   const common = { stroke: '#845b4d', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };

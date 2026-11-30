@@ -1,5 +1,6 @@
 export const CATALOG = [
   { id: 'wall-pink', label: '핑크 체크 벽지', category: '벽지', kind: 'wall', color: '#f7d8cd' },
+  { id: 'wall-pastel', label: '파스텔 꽃 벽지', category: '벽지', kind: 'wall', color: '#f7cbd0', shopItem: 'wall-pastel' },
   { id: 'wall-cream', label: '크림 벽지', category: '벽지', kind: 'wall', color: '#f9ebd5' },
   { id: 'floor-wood', label: '우드 바닥', category: '바닥', kind: 'floor', color: '#d5a38b' },
   { id: 'floor-cream', label: '크림 바닥', category: '바닥', kind: 'floor', color: '#e7c9a9' },
@@ -9,12 +10,14 @@ export const CATALOG = [
   { id: 'rug-flower', label: '꽃 러그', category: '러그', kind: 'rug', color: '#b7c79c' },
   { id: 'rug-lavender', label: '라벤더 러그', category: '러그', kind: 'rug', color: '#cdb6d5' },
   { id: 'bed', label: '포근한 집', category: '가구', kind: 'bed', color: '#e6a4a4' },
+  { id: 'cloud-bed', label: '구름 침대', category: '가구', kind: 'cloudbed', color: '#f5d5d4', shopItem: 'cloud-bed' },
   { id: 'cabinet', label: '하트 서랍장', category: '가구', kind: 'cabinet', color: '#c59373' },
   { id: 'shelf-new', label: '장식 선반', category: '가구', kind: 'shelf', color: '#c59473' },
   { id: 'aquarium', label: '금붕어 어항', category: '장식', kind: 'aquarium', color: '#a3cddb' },
   { id: 'plant', label: '초록 화분', category: '장식', kind: 'plant', color: '#8daa76' },
   { id: 'lamp', label: '핑크 조명', category: '조명', kind: 'lamp', color: '#e7a6a5' },
   { id: 'ball', label: '분홍 공', category: '장난감', kind: 'ball', color: '#eda4ad' },
+  { id: 'shop-ball', label: '토실볼', category: '장난감', kind: 'ball', color: '#eda4ad', shopItem: 'ball' },
   { id: 'duck', label: '노란 오리', category: '장난감', kind: 'duck', color: '#f0c676' },
   { id: 'fish', label: '물고기 장난감', category: '장난감', kind: 'fish', color: '#8eb2c2' },
 ] as const;
@@ -41,7 +44,7 @@ export function addItem(room: RoomState, id: ItemId): RoomState {
   if (room.items.some(entry => entry.id === id)) return room;
   const exclusive = ['wall', 'floor', 'rug'].includes(item.kind);
   const items = room.items.filter(entry => !exclusive || find(entry.id)?.kind !== item.kind);
-  const positions: Record<string, Point> = { wall: {x:.5,y:.3}, floor: {x:.5,y:.85}, rug: {x:.5,y:.78}, bed: {x:.8,y:.69}, cabinet: {x:.16,y:.7}, shelf: {x:.18,y:.31}, aquarium: {x:.2,y:.52}, plant: {x:.85,y:.8}, lamp: {x:.34,y:.18}, ball: {x:.78,y:.85}, duck: {x:.2,y:.85}, fish: {x:.3,y:.9} };
+  const positions: Record<string, Point> = { wall: {x:.5,y:.3}, floor: {x:.5,y:.85}, rug: {x:.5,y:.78}, bed: {x:.8,y:.69}, cloudbed: {x:.8,y:.78}, cabinet: {x:.16,y:.7}, shelf: {x:.18,y:.31}, aquarium: {x:.2,y:.52}, plant: {x:.85,y:.8}, lamp: {x:.34,y:.18}, ball: {x:.78,y:.85}, duck: {x:.2,y:.85}, fish: {x:.3,y:.9} };
   return { items: [...items, { id, position: positions[item.kind] ?? {x:.5,y:.5} }] };
 }
 export function moveItem(room: RoomState, id: ItemId, position: Point): RoomState {

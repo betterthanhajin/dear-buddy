@@ -1,6 +1,7 @@
 .layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .wall, .floor { position: absolute; left: 0; width: 100%; opacity: .27; mix-blend-mode: multiply; pointer-events: none; }
 .wall { top: 0; height: 63%; background-image: repeating-linear-gradient(90deg,transparent 0 30px,#e4a9a4 31px 32px),repeating-linear-gradient(0deg,transparent 0 30px,#e4a9a4 31px 32px); }
+.floral { opacity: .42; background-image: radial-gradient(circle, #fff7ef 0 2px, transparent 2.5px), radial-gradient(circle, #eeaeb5 0 2px, transparent 2.5px); background-position: 0 0, 12px 12px; background-size: 24px 24px; }
 .floor { bottom: 0; height: 37%; }
 .item { position: absolute; width: 20%; aspect-ratio: 1; transform: translate(-50%,-50%); padding: 0; border: 0; background: none; pointer-events: auto; touch-action: none; cursor: grab; }
 .item:active { cursor: grabbing; }
@@ -8,4 +9,4 @@
 .item[aria-pressed="true"] { outline: 2px dashed #76946a; border-radius: 12px; }
 .item svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 1px #624b3a55); }
 .rug { width: 42%; z-index: -1; transform: translate(-50%,-50%) scaleY(.52); }
-.bed { width: 26%; }.cabinet { width: 22%; }.shelf { width: 24%; }.aquarium { width: 19%; }.plant { width: 20%; }.lamp { width: 19%; }.ball,.duck,.fish { width: 15%; }
+.bed, .cloudbed { width: 26%; }.cabinet { width: 22%; }.shelf { width: 24%; }.aquarium { width: 19%; }.plant { width: 20%; }.lamp { width: 19%; }.ball,.duck,.fish { width: 15%; }

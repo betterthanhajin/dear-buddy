@@ -30,7 +30,7 @@ export default function BuddyDex() {
     </div>}
     {tab === '수집' && <div className={styles.content}><Collection /><section className={styles.card}><h2><span>✿</span> 버디를 만나보세요</h2><p className={styles.empty}>지금은 한 친구와 함께하고 있어요.<br/>새로운 친구를 만날 날을 기대해 주세요.</p></section></div>}
     {tab === '성장기록' && <div className={styles.content}><section className={styles.card}><h2><span>✿</span> 성장기록</h2><div className={styles.emptyArt}>✿</div><p className={styles.empty}>아직 기록된 성장 이야기가 없어요.<br/>버디와 함께하는 이야기를 차근차근 채워볼게요.</p></section></div>}
-    <nav className={styles.bottomNav} aria-label="화면 이동"><Link href="/">⌂ <span>홈</span></Link><Link href="/decorate">▧ <span>꾸미기</span></Link><span aria-current="page">✿ <span>도감</span></span></nav>
+    <nav className={styles.bottomNav} aria-label="화면 이동"><Link href="/">⌂ <span>홈</span></Link><Link href="/decorate">▧ <span>꾸미기</span></Link><Link href="/shop">▣ <span>상점</span></Link><span aria-current="page">✿ <span>도감</span></span></nav>
   </main>;
 }
 function Collection() { return <section className={styles.card}><div className={styles.cardTitle}><h2><span>✿</span> 버디 컬렉션</h2><span>1마리</span></div><div className={styles.collection}><div className={`${styles.tile} ${styles.activeTile}`}><div className={styles.tileBuddy}/><span>우리 버디</span><small>Lv.01</small></div>{[0,1,2].map(item => <div className={styles.tile} key={item} aria-label="아직 만나지 못한 버디"><div className={styles.silhouette}/><span>???</span></div>)}</div></section>; }

@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import RoomDecor from "@/components/RoomDecor";
+import SavedDecor from "@/components/SavedDecor";
 import CareScreenView from "@/components/CareScreenView";
 import { useEffect, useState } from "react";
 
@@ -154,9 +156,10 @@ export default function TamagotchiDevice() {
           </span>
 
           {view === "home" ? (
-          <div className={styles.stage}>
+          <div className={styles.roomCanvas}><div className={`${styles.stage} ${styles.sharedRoom}`}>
             {showDecorHint ? <span className={styles.decorHint}>소품을 눌러보거나 끌어보세요</span> : null}
-            <RoomDecor enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
+            <SavedDecor enabled={ready && !resting} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
+            <RoomDecor alwaysVisible enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
             <div className={resting ? `${styles.idleMotion} ${styles.restingMotion}` : styles.idleMotion}>
               <div
                 aria-label="분홍 잎사귀를 머리에 얹은 하얀 버디가 걸어 다녀요"
@@ -187,7 +190,7 @@ export default function TamagotchiDevice() {
                 }}>재우기</button>
               </div>
             ) : null}
-          </div>
+          </div></div>
 
           ) : (
             <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={handleScreenAction} />
@@ -223,6 +226,7 @@ export default function TamagotchiDevice() {
             ] as const).map(([key, label]) => (
               <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => selectView(key)}>{label}</button>
             ))}
+            <Link href="/decorate">꾸미기</Link>
           </nav>
         </div>
 

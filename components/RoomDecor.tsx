@@ -7,8 +7,10 @@ import styles from "./TamagotchiDevice.module.css";
 const STORAGE_KEY = "dear-buddy.room-decor.v1";
 type Drag = { item: DecorItem; pointerId: number; x: number; y: number; start: DecorOffset; bounds: DecorBounds; width: number; height: number; moved: boolean };
 
-export default function RoomDecor({ enabled, onInteract, onMove, onStorageError }: {
+export default function RoomDecor({ enabled, alwaysVisible = false, selectedItem, onInteract, onMove, onStorageError }: {
   enabled: boolean;
+  alwaysVisible?: boolean;
+  selectedItem?: DecorItem | null;
   onInteract: (item: "flower" | "star" | "plush") => void;
   onMove: () => void;
   onStorageError: () => void;
@@ -105,11 +107,11 @@ export default function RoomDecor({ enabled, onInteract, onMove, onStorageError 
   ] as const;
 
   return (
-    <div className={styles.wallDecor} ref={container}>
+    <div className={`${styles.wallDecor} ${alwaysVisible ? styles.wallDecorEditor : ""}`} ref={container}>
       <span id="decor-instructions" className={styles.srOnly}>소품을 길게 누르고 끌거나 방향키로 옮길 수 있어요.</span>
       {items.map(({ id, label, action }) => (
         <div key={id} className={`${styles.decorLayer} ${styles[`${id}Layer`]}`} style={{ transform: `translate(${offsets[id].x * 100}%, ${offsets[id].y * 100}%)` }}>
-          <button type="button" className={`${styles.decorButton} ${styles[`${id}Target`]}`} aria-label={label} aria-describedby="decor-instructions" disabled={!enabled || !loaded}
+          <button type="button" className={`${styles.decorButton} ${styles[`${id}Target`]}`} aria-label={label} aria-describedby="decor-instructions" data-selected={selectedItem === id || undefined} disabled={!enabled || !loaded}
             onPointerDown={(event) => pointerDown(event, id)} onPointerMove={pointerMove}
             onPointerUp={(event) => pointerEnd(event)} onPointerCancel={(event) => pointerEnd(event, true)}
             onKeyDown={(event) => keyboardMove(event, id)}

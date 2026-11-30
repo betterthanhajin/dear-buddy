@@ -138,7 +138,8 @@
 .careScreen_rest .careAction { background: #cbdaf0; }
 .careAction:disabled { opacity: .65; }
 .careAction:focus-visible, .careNav button:focus-visible, .backHome:focus-visible { outline: 3px solid #7f3946; outline-offset: 2px; }
-.careNav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 7px; }
+.careNav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 7px; }
+.careNav a,
 .careNav button {
   min-width: 0;
   min-height: 32px;
@@ -152,6 +153,7 @@
   font-weight: 800;
   cursor: pointer;
 }
+.careNav a { text-align: center; text-decoration: none; }
 .careNav button[aria-current="page"] { background: #f8d4d2; border-color: #b4757e; color: #713d47; }
 
 .stage {
@@ -200,6 +202,8 @@
   pointer-events: none;
 }
 
+.wallDecorEditor { display: block; top: 34%; left: 24%; height: 48%; }
+
 .decorHint {
   display: none;
   position: absolute;
@@ -234,6 +238,7 @@
   touch-action: none;
 }
 
+.decorButton[data-selected="true"] { box-shadow: inset 0 0 0 2px #6f9a63; }
 .decorButton:focus-visible { outline: 3px solid #7f3946; outline-offset: 2px; }
 .flowerTarget { left: 24%; top: 12%; width: 25%; height: 37%; }
 .starTarget { left: 52%; top: 12%; width: 25%; height: 37%; }
@@ -546,7 +551,7 @@
   .wallDecor { display: block; }
   .decorHint { display: block; }
   .desktopFrame { display: none; }
-  .mobileFrame { display: block; }
+  .mobileFrame { display: block; border-radius: 10% / 4.6%; }
 
   .screen {
     top: 7.3%;
@@ -567,3 +572,10 @@
   .loveControl { left: 39.8%; }
   .moreControl { right: 14.2%; }
 }
+
+/* The home and editor share the same room proportions and coordinate space. */
+.roomCanvas { min-height: 0; display: flex; align-items: center; justify-content: center; background: #fcece0; container-type: size; }
+.sharedRoom { width: min(100%, 134cqh); flex: none; aspect-ratio: 1.34; }
+.sharedRoom .idleMotion { width: 58%; }
+.sharedRoom .pet { width: 65%; margin-bottom: 0; }
+.roomCanvas { background: repeating-linear-gradient(to bottom, #f3cfbd 0 11px, #dba999 12px 13px) bottom / 100% 32% no-repeat, #fcece0; }

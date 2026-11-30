@@ -1,0 +1,21 @@
+"use client";
+import { useRef } from 'react';
+import { CATALOG, moveItem, type ItemId, type RoomState } from '@/lib/decor-catalog';
+import DecorArt from './DecorArt';
+import styles from './DecorRoomItems.module.css';
+
+export default function DecorRoomItems({ room, setRoom, selected, onSelect, onMove, editable = false }: { room: RoomState; setRoom?: (value: RoomState | ((previous: RoomState) => RoomState)) => void; selected?: ItemId | null; onSelect?: (id: ItemId) => void; onMove?: () => void; editable?: boolean }) {
+  const container = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: ItemId; pointer: number; x: number; y: number; startX: number; startY: number } | null>(null);
+  return <div className={styles.layer} ref={container}>
+    {room.items.map(({id, position}) => {
+      const item = CATALOG.find(entry => entry.id === id)!;
+      if (item.kind === 'wall' || item.kind === 'floor') return <div key={id} className={item.kind === 'wall' ? styles.wall : styles.floor} style={{ backgroundColor: item.color }} />;
+      return <button key={id} type="button" aria-label={`${item.label} 이동`} aria-pressed={selected === id} disabled={!editable} className={`${styles.item} ${styles[item.kind] || ''}`} style={{left: `${position.x * 100}%`, top: `${position.y * 100}%`}}
+        onPointerDown={event => { if (!editable) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, startX: position.x, startY: position.y }; onSelect?.(id); }}
+        onPointerMove={event => { const current = drag.current; const box = container.current?.getBoundingClientRect(); if (!current || current.pointer !== event.pointerId || !box || !setRoom) return; onMove?.(); const target = event.currentTarget.getBoundingClientRect(); const halfX = target.width / box.width / 2; const halfY = target.height / box.height / 2; setRoom(previous => moveItem(previous, current.id, { x: Math.max(halfX, Math.min(1-halfX, current.startX + (event.clientX-current.x)/box.width)), y: Math.max(halfY, Math.min(1-halfY, current.startY + (event.clientY-current.y)/box.height)) })); }}
+        onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+        onKeyDown={event => { const delta: Record<string, [number,number]> = { ArrowLeft:[-.02,0], ArrowRight:[.02,0], ArrowUp:[0,-.02], ArrowDown:[0,.02] }; const step = delta[event.key]; if (!step || !setRoom) return; event.preventDefault(); onMove?.(); setRoom(previous => moveItem(previous, id, {x: position.x+step[0],y:position.y+step[1]})); }}><DecorArt id={id} /></button>;
+    })}
+  </div>;
+}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import BuddyRibbon from '@/components/BuddyRibbon';
 import { recordGrowth } from '@/lib/growth-history';
 import { useEffect, useState } from 'react';
+import { CLEAN_KEY } from '@/lib/buddy-needs';
 import { batheBuddy } from '@/lib/bath';
 import { readDexStatus } from '@/lib/dex-profile';
 import { SHOP_KEY, restoreShop, type ShopState } from '@/lib/shop';
@@ -33,6 +34,7 @@ export default function BuddyBath() {
         if (oldCare === null) localStorage.removeItem(CARE_KEY); else localStorage.setItem(CARE_KEY, oldCare);
         throw new Error('storage failed');
       }
+      try { localStorage.setItem(CLEAN_KEY, '100'); } catch { setMessage('청결 상태를 저장하지 못했어요.'); }
       recordGrowth('bath');
       setBuddy(result.buddy); setShop(result.shop); setMessage(result.message); setWashing(true);
     } catch { setMessage('목욕 정보를 저장하지 못했어요. 다시 시도해 주세요.'); }

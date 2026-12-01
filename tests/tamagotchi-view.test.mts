@@ -12,7 +12,7 @@ test("the tamagotchi device exposes the three physical controls", () => {
     "utf8",
   );
 
-  assert.match(source, /aria-label="밥주기"/);
+  assert.match(source, /aria-label="메뉴 열기"/);
   assert.match(source, /aria-label="버디 쓰다듬기"/);
   assert.match(source, /aria-label="돌봄 메뉴"/);
 });

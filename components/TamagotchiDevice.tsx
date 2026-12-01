@@ -217,7 +217,7 @@ export default function TamagotchiDevice() {
           </div></div>
 
           ) : (
-            <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={() => { if (view !== "home") handleScreenAction(view); }} reactionKey={feedSequence} />
+            <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={() => handleScreenAction(view)} reactionKey={feedSequence} />
           )}
 
           <div aria-label="버디 상태" className={styles.stats}>

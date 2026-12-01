@@ -110,20 +110,21 @@ export default function TamagotchiDevice() {
     setDrawerOpen(nextView === "home");
   };
 
-  const handleScreenAction = () => {
-    if (view === "home") return;
-    const result = applyCareScreenAction(state, view);
-    if (result.state !== state) { recordGrowth(view); if (view === "play") { const next = afterPlay(cleanliness); setCleanliness(next); try { localStorage.setItem(CLEAN_KEY, String(next)); } catch { setStorageWarning("청결 상태를 저장하지 못했어요."); } } }
+  const handleScreenAction = (action: CareScreen) => {
+    setView("home");
+    setMenuOpen(false);
+    const result = applyCareScreenAction(state, action);
+    if (result.state !== state) { recordGrowth(action); if (action === "play") { const next = afterPlay(cleanliness); setCleanliness(next); try { localStorage.setItem(CLEAN_KEY, String(next)); } catch { setStorageWarning("청결 상태를 저장하지 못했어요."); } } }
     setState(result.state);
-    setLastAction(view);
+    setLastAction(action);
     setViewFeedback(result.message);
-    if (view === "feed") {
+    if (action === "feed") {
       setFeedMessage(result.message);
       setFeedSequence((sequence) => sequence + 1);
     } else {
       setCareMessage(result.message);
       setCareSequence((sequence) => sequence + 1);
-      if (view === "rest" && state.energy < 100) setResting(true);
+      if (action === "rest" && state.energy < 100) setResting(true);
     }
   };
 
@@ -205,10 +206,10 @@ export default function TamagotchiDevice() {
             {menuOpen ? (
               <div className={styles.careMenu} role="group" aria-label="돌봄 선택">
                 <button type="button" onClick={() => {
-                  selectView("play");
+                  handleScreenAction("play");
                 }}>놀아주기</button>
                 <button type="button" onClick={() => {
-                  selectView("rest");
+                  handleScreenAction("rest");
                 }}>재우기</button>
                 <Link href="/bath">목욕하기</Link>
               </div>
@@ -216,7 +217,7 @@ export default function TamagotchiDevice() {
           </div></div>
 
           ) : (
-            <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={handleScreenAction} reactionKey={feedSequence} />
+            <CareScreenView view={view} feedback={viewFeedback} disabled={!ready || resting} onAction={() => { if (view !== "home") handleScreenAction(view); }} reactionKey={feedSequence} />
           )}
 
           <div aria-label="버디 상태" className={styles.stats}>
@@ -247,7 +248,7 @@ export default function TamagotchiDevice() {
             {([
               ["home", "홈"], ["feed", "밥"], ["play", "놀이"], ["rest", "잠"],
             ] as const).map(([key, label]) => (
-              <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => selectView(key)}><MenuIcon name={key} /><span>{label}</span></button>
+              <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => key === "home" ? selectView("home") : handleScreenAction(key)}><MenuIcon name={key} /><span>{label}</span></button>
             ))}
             <Link href="/decorate"><MenuIcon name="decorate" /><span>꾸미기</span></Link>
             <Link href="/shop"><MenuIcon name="shop" /><span>상점</span></Link>

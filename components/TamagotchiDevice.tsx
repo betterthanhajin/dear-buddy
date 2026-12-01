@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import RoomDecor from "@/components/RoomDecor";
 import SavedDecor from "@/components/SavedDecor";
+import BuddyRibbon from "@/components/BuddyRibbon";
+import { recordGrowth } from "@/lib/growth-history";
 import CareScreenView from "@/components/CareScreenView";
 import { useEffect, useState } from "react";
 
@@ -94,6 +96,7 @@ export default function TamagotchiDevice() {
   const handleScreenAction = () => {
     if (view === "home") return;
     const result = applyCareScreenAction(state, view);
+    if (result.state !== state) recordGrowth(view);
     setState(result.state);
     setLastAction(view);
     setViewFeedback(result.message);
@@ -166,7 +169,7 @@ export default function TamagotchiDevice() {
                 role="img"
                 className={resting ? `${styles.pet} ${styles.sleeping}` : state.reactionId > 0 ? `${styles.pet} ${styles.petReacting}` : styles.pet}
                 key={`pet-${state.reactionId}`}
-              />
+              ><BuddyRibbon /></div>
             </div>
             {lastAction === "feed" && feedSequence > 0 && feedMessage !== "배불러요!" ? (
               <span aria-hidden="true" className={styles.foodTreat} key={`food-${feedSequence}`} />
@@ -188,6 +191,7 @@ export default function TamagotchiDevice() {
                 <button type="button" onClick={() => {
                   selectView("rest");
                 }}>재우기</button>
+                <Link href="/bath">목욕하기</Link>
               </div>
             ) : null}
           </div></div>
@@ -250,7 +254,7 @@ export default function TamagotchiDevice() {
           aria-label="버디 쓰다듬기"
           className={`${styles.control} ${styles.loveControl}`}
           disabled={!ready || resting}
-          onClick={() => { selectView("home"); setLastAction("pet"); setState(petBuddy); }}
+          onClick={() => { selectView("home"); setLastAction("pet"); if (state.affection < 99) recordGrowth("pet"); setState(petBuddy); }}
           type="button"
         ><span className={styles.controlLabel}>쓰다듬기</span></button>
         <button

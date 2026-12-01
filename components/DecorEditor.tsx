@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import RoomDecor from '@/components/RoomDecor';
+import BuddyRibbon from '@/components/BuddyRibbon';
 import DecorArt from '@/components/DecorArt';
 import DecorRoomItems from '@/components/DecorRoomItems';
 import { SHOP_KEY, restoreShop, type ShopState } from '@/lib/shop';
@@ -28,7 +29,7 @@ export default function DecorEditor() {
     <section className={styles.device} aria-label="방 미리보기"><div className={styles.bezel}><div className={`${device.stage} ${styles.room}`}>
       <RoomDecor alwaysVisible enabled onInteract={() => setMessage('기존 소품도 방 안에서 끌어 옮길 수 있어요.')} onMove={() => setMessage('소품을 놓으면 위치가 저장돼요.')} onStorageError={() => setMessage('소품 위치를 저장하지 못했어요.')} />
       <DecorRoomItems room={room} setRoom={setRoom} selected={selected} onSelect={setSelected} editable />
-      <div className={styles.buddy} role="img" aria-label="방에 있는 버디" />
+      <div className={styles.buddy} role="img" aria-label="방에 있는 버디"><BuddyRibbon /></div>
     </div></div></section>
     <section className={styles.catalog} aria-label="꾸미기 아이템"><div className={styles.categories} aria-label="아이템 종류">{categories.map(name => <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}</div>
       <div className={styles.itemPanel}><h2>{category === '전체' ? '꾸미기 아이템' : category}</h2><div className={styles.items}>{visible.map(item => <button type="button" key={item.id} aria-label={item.label} aria-pressed={selected === item.id} onClick={() => choose(item.id)}><span className={styles.art}><DecorArt id={item.id} /></span><span className={styles.itemName}>{item.label}</span>{room.items.some(entry => entry.id === item.id) && <span className={styles.check} aria-hidden="true">✓</span>}</button>)}</div>

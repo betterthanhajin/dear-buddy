@@ -258,6 +258,7 @@
 }
 
 .pet {
+  position: relative;
   width: 65%;
   aspect-ratio: 3 / 4;
   margin-bottom: -8%;
@@ -288,7 +289,8 @@
   padding: 6px;
 }
 
-.careMenu button {
+.careMenu button,
+.careMenu a {
   border: 1px solid #5f4d45;
   border-radius: 6px;
   background: #fff0ef;
@@ -299,7 +301,8 @@
   cursor: pointer;
 }
 
-.careMenu button:focus-visible { outline: 3px solid #7f3946; }
+.careMenu a { text-decoration: none; text-align: center; }
+.careMenu button:focus-visible, .careMenu a:focus-visible { outline: 3px solid #7f3946; }
 
 .petReacting {
   animation: walk-frames 8s steps(1, end) infinite, sprite-sheet 8s steps(1, end) infinite, pet-bounce 480ms ease-out;

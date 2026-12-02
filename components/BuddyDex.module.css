@@ -25,3 +25,7 @@
 .backup { margin-top:12px; padding:12px; border:1px solid #e5d0c3; border-radius:12px; background:#fff8f0; }.backup h2 { margin:0; font-size:13px; }.backup p,.backup span { color:#927c70; font-size:10px; }.backup div { display:flex; gap:8px; }.backup button { flex:1; padding:8px; border:1px solid #e1bcb3; border-radius:7px; background:#fbe0d9; color:#76554e; font-size:11px; }
 .character_rabbit, .character_penguin { background-image: url('/tamagotchi/new-buddies.png') !important; background-size: 200% 100% !important; background-position: left center !important; background-repeat: no-repeat; }
 .character_penguin { background-position: right center !important; }
+.collection button.tile { cursor: pointer; color: inherit; font: inherit; }
+.collection button.tile:focus-visible { outline: 3px solid #a85d64; outline-offset: 2px; }
+.characterHint, .selectionMessage { margin: 8px 0 0; color: #80685e; font-size: 11px; line-height: 1.5; }
+.selectionMessage:empty { display: none; }

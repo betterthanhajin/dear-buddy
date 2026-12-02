@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import BuddyRibbon from '@/components/BuddyRibbon';
-import { CHARACTER_KEY, characterNames, readCharacter, type Character } from '@/lib/characters';
+import { CHARACTER_KEY, characters, characterNames, readCharacter, type Character } from '@/lib/characters';
 import { PROGRESS_KEY, readCareCount, levelForCare } from '@/lib/progress';
 import BackupControls from '@/components/BackupControls';
 import { GROWTH_KEY, GROWTH_LABELS, readGrowth, type GrowthEntry } from '@/lib/growth-history';
@@ -16,6 +16,8 @@ const actions = [{label:'홈', kind:'home'}, {label:'밥주기', kind:'feed'}, {
 
 export default function BuddyDex() {
   const [character, setCharacter] = useState<Character>('seal');
+  const [selectionMessage, setSelectionMessage] = useState('');
+  const chooseCharacter = (choice: Character) => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character: choice })); setCharacter(choice); setSelectionMessage(`${characterNames[choice]} 친구와 함께해요! 홈에서 만날 수 있어요.`); } catch { setSelectionMessage('친구 선택을 저장하지 못했어요. 다시 시도해 주세요.'); } };
   const [tab, setTab] = useState<Tab>('프로필');
   const [status, setStatus] = useState(INITIAL_TAMAGOTCHI_STATE);
   const [history, setHistory] = useState<GrowthEntry[]>([]);
@@ -34,12 +36,13 @@ export default function BuddyDex() {
       </section>
       <section className={styles.card}><h2><span>✿</span> 함께하는 하루 <span>✿</span></h2><div className={styles.actionRow}>{actions.map((action,index) => <div className={styles.actionWrap} key={action.kind}><div className={styles.action}><div className={`${styles.actionArt} ${styles[action.kind]}`}/><span>{action.label}</span></div>{index < actions.length - 1 && <span className={styles.arrow} aria-hidden="true">›</span>}</div>)}</div></section>
       <div className={styles.grid}><section className={styles.card}><h2><span>✿</span> 도감 정보</h2><dl className={styles.info}><div><dt>이름</dt><dd>우리 버디</dd></div><div><dt>사는 곳</dt><dd>우리의 작은 방</dd></div><div><dt>함께할 수 있는 일</dt><dd>밥·놀이·휴식</dd></div></dl></section><section className={styles.card}><h2><span>✿</span> 함께하는 활동</h2><div className={styles.favorites}><div><span>♥</span>쓰다듬기</div><div><span>●</span>밥 먹기</div><div><span>✿</span>함께 놀기</div></div></section></div>
-      <Collection level={level} character={character} />
+      <Collection character={character} onSelect={chooseCharacter} loaded={loaded} />
     </div>}
-    {tab === '수집' && <div className={styles.content}><Collection level={level} character={character} /><section className={styles.card}><h2><span>✿</span> 버디를 만나보세요</h2><p className={styles.empty}>지금은 한 친구와 함께하고 있어요.<br/>새로운 친구를 만날 날을 기대해 주세요.</p></section></div>}
+    {tab === '수집' && <div className={styles.content}><Collection character={character} onSelect={chooseCharacter} loaded={loaded} /><section className={styles.card}><h2><span>✿</span> 버디를 만나보세요</h2><p className={styles.empty}>원하는 친구를 골라 함께해요.<br/>돌봄 상태와 성장 기록은 함께 유지돼요.</p></section></div>}
     {tab === '성장기록' && <div className={styles.content}><section className={styles.card}><h2><span>✿</span> 성장기록</h2>{history.length ? <ol className={styles.history}>{[...history].reverse().map((entry, index) => <li key={`${entry.at}-${index}`}><span>{GROWTH_LABELS[entry.action]}</span><time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleString("ko-KR")}</time></li>)}</ol> : <><div className={styles.emptyArt}>✿</div><p className={styles.empty}>아직 기록된 성장 이야기가 없어요.<br/>앞으로 함께하는 돌봄이 여기에 기록돼요.</p></>}</section></div>}
+    <p className={styles.selectionMessage} role="status">{selectionMessage}</p>
     <BackupControls />
     <nav className={styles.bottomNav} aria-label="화면 이동"><Link href="/">⌂ <span>홈</span></Link><Link href="/decorate">▧ <span>꾸미기</span></Link><Link href="/shop">▣ <span>상점</span></Link><span aria-current="page">✿ <span>도감</span></span></nav>
   </main>;
 }
-function Collection({ level, character }: { level: number; character: Character }) { return <section className={styles.card}><div className={styles.cardTitle}><h2><span>✿</span> 버디 컬렉션</h2><span>1마리</span></div><div className={styles.collection}><div className={`${styles.tile} ${styles.activeTile}`}><div className={`${styles.tileBuddy} ${styles[`character_${character}`]}`}><BuddyRibbon /></div><span>우리 버디</span><small>Lv.{String(level).padStart(2,"0")}</small></div>{[0,1,2].map(item => <div className={styles.tile} key={item} aria-label="아직 만나지 못한 버디"><div className={styles.silhouette}/><span>???</span></div>)}</div></section>; }
+function Collection({ character, onSelect, loaded }: { character: Character; onSelect: (choice: Character) => void; loaded: boolean }) { return <section className={styles.card}><div className={styles.cardTitle}><h2><span>✿</span> 함께할 친구 선택</h2><span>3마리</span></div><div className={styles.collection}>{characters.map(choice => <button type="button" key={choice} disabled={!loaded} aria-pressed={character === choice} onClick={() => onSelect(choice)} className={`${styles.tile} ${character === choice ? styles.activeTile : ''}`}><span className={`${styles.tileBuddy} ${styles[`character_${choice}`]}`} aria-hidden="true" /><span>{characterNames[choice]}</span><small>{character === choice ? '함께하는 중' : '선택하기'}</small></button>)}</div><p className={styles.characterHint}>친구를 바꿔도 돌봄 상태와 성장 기록은 유지돼요.</p></section>; }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import RoomDecor from "@/components/RoomDecor";
 import SavedDecor from "@/components/SavedDecor";
 import BuddyRibbon from "@/components/BuddyRibbon";
+import { CHARACTER_KEY, characters, characterNames, readCharacter, type Character } from "@/lib/characters";
 import { CLEAN_KEY, afterPlay, getNeed, readCleanliness } from "@/lib/buddy-needs";
 import { PROGRESS_KEY, readCareCount, levelForCare } from "@/lib/progress";
 import { GROWTH_KEY, readGrowth } from "@/lib/growth-history";
@@ -36,6 +37,8 @@ function MenuIcon({ name }: { name: "home" | "feed" | "play" | "rest" | "bath" |
 }
 
 export default function TamagotchiDevice() {
+  const [character, setCharacter] = useState<Character>("seal");
+  const [choosing, setChoosing] = useState(false);
   const [state, setState] = useState(INITIAL_TAMAGOTCHI_STATE);
   const [lastAction, setLastAction] = useState<"pet" | "feed" | "play" | "rest" | "decor">("pet");
   const [level, setLevel] = useState(1);
@@ -66,6 +69,10 @@ export default function TamagotchiDevice() {
         setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY), readGrowth(localStorage.getItem(GROWTH_KEY)).length)));
         setCleanliness(readCleanliness(localStorage.getItem(CLEAN_KEY)));
         const saved = localStorage.getItem("dear-buddy.tamagotchi.v1");
+        const existingCharacter = readCharacter(localStorage.getItem(CHARACTER_KEY));
+        if (existingCharacter) setCharacter(existingCharacter);
+        else if (saved) { setCharacter("seal"); localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character: "seal" })); }
+        else { setCharacter(characters[Math.floor(Math.random() * characters.length)]); setChoosing(true); }
         let timestamp: number | undefined;
         try {
           const parsed: unknown = JSON.parse(saved ?? "null");
@@ -83,13 +90,13 @@ export default function TamagotchiDevice() {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || choosing) return;
     try {
       localStorage.setItem("dear-buddy.tamagotchi.v1", JSON.stringify({ food: state.food, affection: state.affection, energy: state.energy, lastUpdated }));
     } catch {
       Promise.resolve().then(() => setStorageWarning("버디 상태를 저장하지 못했어요."));
     }
-  }, [state.food, state.affection, state.energy, lastUpdated, ready]);
+  }, [state.food, state.affection, state.energy, lastUpdated, ready, choosing]);
 
   useEffect(() => {
     if (!ready) return;
@@ -145,6 +152,7 @@ export default function TamagotchiDevice() {
   const need = getNeed(state.food, state.energy, cleanliness);
   return (
     <main className={styles.page}>
+      {choosing && <div className={styles.chooserBackdrop}><section className={styles.chooser} aria-label="첫 친구 선택"><h1>함께할 친구를 만나보세요</h1><p>마음에 드는 친구를 골라주세요</p><div className={styles.characterChoices}>{characters.map((choice) => <button key={choice} type="button" aria-pressed={character === choice} onClick={() => setCharacter(choice)}><span className={`${styles.choiceImage} ${styles[`choice_${choice}`]}`} /><span>{characterNames[choice]}</span></button>)}</div><button type="button" onClick={() => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character })); setChoosing(false); } catch { setStorageWarning("친구 선택을 저장하지 못했어요."); } }}>이 친구와 시작하기</button></section></div>}
       <section aria-label="디어 버디 다마고치" className={styles.device}>
         <Image
           alt="핑크색 다마고치 TV 프레임"
@@ -190,9 +198,10 @@ export default function TamagotchiDevice() {
             <RoomDecor alwaysVisible enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
             <div className={resting || need === "sleepy" ? `${styles.idleMotion} ${styles.restingMotion}` : styles.idleMotion}>
               <div
-                aria-label="분홍 잎사귀를 머리에 얹은 하얀 버디가 걸어 다녀요"
+                aria-label={`${characterNames[character]} 버디`}
                 role="img"
                 className={resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : state.reactionId > 0 ? `${styles.pet} ${styles.petReacting}` : styles.pet}
+                data-character={character}
                 key={`pet-${state.reactionId}`}
               ><BuddyRibbon />{need === "dirty" && <span className={styles.dirtMarks} aria-label="목욕이 필요한 버디" />}</div>
             </div>

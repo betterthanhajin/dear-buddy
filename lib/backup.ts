@@ -1,4 +1,4 @@
-export const BACKUP_KEYS = ['dear-buddy.tamagotchi.v1','dear-buddy.shop.v1','dear-buddy.room-decor.v1','dear-buddy.decor-room.v1','dear-buddy.growth.v1','dear-buddy.cleanliness.v1','dear-buddy.progress.v1'] as const;
+export const BACKUP_KEYS = ['dear-buddy.character.v1','dear-buddy.tamagotchi.v1','dear-buddy.shop.v1','dear-buddy.room-decor.v1','dear-buddy.decor-room.v1','dear-buddy.growth.v1','dear-buddy.cleanliness.v1','dear-buddy.progress.v1'] as const;
 export function parseBackup(text: string): Record<string,string> {
   const data: unknown = JSON.parse(text);
   if (!data || typeof data !== 'object' || !('version' in data) || data.version !== 1 || !('values' in data) || !data.values || typeof data.values !== 'object' || Array.isArray(data.values)) throw new Error('올바른 백업 파일이 아니에요.');

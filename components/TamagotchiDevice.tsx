@@ -22,12 +22,13 @@ const stats = [
   { label: "기운", key: "energy", tone: "rest" },
 ] as const;
 
-function MenuIcon({ name }: { name: "home" | "feed" | "play" | "rest" | "decorate" | "shop" }) {
+function MenuIcon({ name }: { name: "home" | "feed" | "play" | "rest" | "bath" | "decorate" | "shop" }) {
   const paths = {
     home: <><path d="M3 10 12 3l9 7"/><path d="M5 9v11h14V9M10 20v-6h4v6"/></>,
     feed: <><path d="M3 12h18c-.5 5-3 7-9 7s-8.5-2-9-7ZM7 21h10"/><path d="M9 8c-1-1-1-2 0-3m5 3c-1-1-1-2 0-3"/></>,
     play: <><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></>,
     rest: <><path d="M19 16A8 8 0 0 1 9 5a8 8 0 1 0 10 11Z"/><path d="M17 4v4m-2-2h4"/></>,
+    bath: <><path d="M3 13h18c0 4-2 6-5 6H8c-3 0-5-2-5-6ZM6 13V7a2 2 0 0 1 4 0"/><path d="M7 21v-2m10 2v-2M14 7h.01M18 9h.01"/></>,
     decorate: <><path d="M12 3 14 9l6 1-4.5 4 1 6-4.5-3-4.5 3 1-6L4 10l6-1 2-6Z"/></>,
     shop: <><path d="M4 10h16v10H4zM3 10l2-6h14l2 6M3 10c0 3 3 3 4 1 1 2 4 2 5 0 1 2 4 2 5 0 1 2 4 2 4-1M10 20v-6h4v6"/></>,
   };
@@ -207,17 +208,6 @@ export default function TamagotchiDevice() {
                 {lastAction === "feed" ? feedMessage : lastAction === "pet" ? "LOVE +1" : careMessage}
               </span>
             ) : null}
-            {menuOpen ? (
-              <div className={styles.careMenu} role="group" aria-label="돌봄 선택">
-                <button type="button" onClick={() => {
-                  handleScreenAction("play");
-                }}>놀아주기</button>
-                <button type="button" onClick={() => {
-                  handleScreenAction("rest");
-                }}>재우기</button>
-                <Link href="/bath">목욕하기</Link>
-              </div>
-            ) : null}
           </div></div>
 
           ) : (
@@ -248,14 +238,19 @@ export default function TamagotchiDevice() {
               );
             })}
           </div>
-          <nav id="care-drawer" className={styles.careNav} aria-label="돌봄 화면" hidden={!drawerOpen} onKeyDown={(event) => { if (event.key === "Escape") setDrawerOpen(false); }}>
-            {([
+          <nav id="care-drawer" className={styles.careNav} aria-label={menuOpen ? "돌봄 선택" : "돌봄 화면"} hidden={!drawerOpen} onKeyDown={(event) => { if (event.key === "Escape") { if (menuOpen) setMenuOpen(false); else setDrawerOpen(false); } }}>
+            {menuOpen ? <>
+              <button type="button" onClick={() => handleScreenAction("play")}><MenuIcon name="play" /><span>놀아주기</span></button>
+              <button type="button" onClick={() => handleScreenAction("rest")}><MenuIcon name="rest" /><span>재우기</span></button>
+              <Link href="/bath"><MenuIcon name="bath" /><span>목욕하기</span></Link>
+            </> : <>{([
               ["home", "홈"], ["feed", "밥"], ["play", "놀이"], ["rest", "잠"],
             ] as const).map(([key, label]) => (
               <button key={key} type="button" aria-current={view === key ? "page" : undefined} disabled={resting} onClick={() => key === "home" ? selectView("home") : handleScreenAction(key)}><MenuIcon name={key} /><span>{label}</span></button>
             ))}
             <Link href="/decorate"><MenuIcon name="decorate" /><span>꾸미기</span></Link>
             <Link href="/shop"><MenuIcon name="shop" /><span>상점</span></Link>
+            </>}
           </nav>
         </div>
 
@@ -284,6 +279,7 @@ export default function TamagotchiDevice() {
         <button
           aria-label="돌봄 메뉴"
           aria-expanded={menuOpen}
+          aria-controls="care-drawer"
           className={`${styles.control} ${styles.moreControl}`}
           disabled={!ready || resting}
           onClick={() => { setView("home"); setDrawerOpen(true); setMenuOpen((open) => !open); }}

@@ -11,7 +11,7 @@ import { PROGRESS_KEY, readCareCount, levelForCare } from "@/lib/progress";
 import { GROWTH_KEY, readGrowth } from "@/lib/growth-history";
 import { recordGrowth } from "@/lib/growth-history";
 import CareScreenView from "@/components/CareScreenView";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, applyCareScreenAction, getCareStatus, interactWithDecor, getPetFeedback, petBuddy, restoreTamagotchiState, type CareScreen } from "@/lib/tamagotchi";
 
@@ -39,6 +39,8 @@ function MenuIcon({ name }: { name: "home" | "feed" | "play" | "rest" | "bath" |
 export default function TamagotchiDevice() {
   const [character, setCharacter] = useState<Character>("seal");
   const [choosing, setChoosing] = useState(false);
+  const chooserRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (choosing) chooserRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus(); }, [choosing]);
   const [state, setState] = useState(INITIAL_TAMAGOTCHI_STATE);
   const [lastAction, setLastAction] = useState<"pet" | "feed" | "play" | "rest" | "decor">("pet");
   const [level, setLevel] = useState(1);
@@ -162,8 +164,8 @@ export default function TamagotchiDevice() {
   const need = getNeed(state.food, state.energy, cleanliness);
   return (
     <main className={styles.page}>
-      {choosing && <div className={styles.chooserBackdrop}><section className={styles.chooser} aria-label="첫 친구 선택"><h1>함께할 친구를 만나보세요</h1><p>마음에 드는 친구를 골라주세요</p><div className={styles.characterChoices}>{characters.map((choice) => <button key={choice} type="button" aria-pressed={character === choice} onClick={() => setCharacter(choice)}><span className={`${styles.choiceImage} ${styles[`choice_${choice}`]}`} /><span>{characterNames[choice]}</span></button>)}</div><button type="button" onClick={() => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character })); setChoosing(false); } catch { setStorageWarning("친구 선택을 저장하지 못했어요."); } }}>이 친구와 시작하기</button>{storageWarning ? <p role="alert">{storageWarning}</p> : null}</section></div>}
-      <section aria-label="디어 버디 다마고치" className={styles.device}>
+      {choosing && <div className={styles.chooserBackdrop}><section ref={chooserRef} className={styles.chooser} role="dialog" aria-modal="true" aria-label="첫 친구 선택" onKeyDown={(event) => { if (event.key !== "Tab") return; const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")); const first = buttons[0], last = buttons[buttons.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }}><h1>함께할 친구를 만나보세요</h1><p>마음에 드는 친구를 골라주세요</p><div className={styles.characterChoices}>{characters.map((choice) => <button key={choice} type="button" aria-pressed={character === choice} onClick={() => setCharacter(choice)}><span className={`${styles.choiceImage} ${styles[`choice_${choice}`]}`} /><span>{characterNames[choice]}</span></button>)}</div><button type="button" onClick={() => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character })); setChoosing(false); } catch { setStorageWarning("친구 선택을 저장하지 못했어요."); } }}>이 친구와 시작하기</button>{storageWarning ? <p role="alert">{storageWarning}</p> : null}</section></div>}
+      <section aria-label="디어 버디 다마고치" className={styles.device} inert={choosing}>
         <Image
           alt="핑크색 다마고치 TV 프레임"
           className={`${styles.frame} ${styles.desktopFrame}`}

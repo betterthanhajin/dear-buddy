@@ -679,5 +679,6 @@
 .pet[data-character="rabbit"], .pet[data-character="penguin"] { animation: walk-frames 8s steps(1, end) infinite; background-size: 400% 100%; background-position: 0 0; }
 .pet[data-character="rabbit"] { background-image: url('/tamagotchi/rabbit-walk.png'); }
 .pet[data-character="penguin"] { background-image: url('/tamagotchi/penguin-walk.png'); }
+.pet.petReacting[data-character="rabbit"], .pet.petReacting[data-character="penguin"] { animation: walk-frames 8s steps(1, end) infinite, pet-bounce 480ms ease-out; }
 .pet.sleeping[data-character="rabbit"], .pet.sleeping[data-character="penguin"] { animation: none; background-position: 0 0; }
-@media (prefers-reduced-motion: reduce) { .pet[data-character] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pet[data-character], .pet.petReacting[data-character] { animation: none; } }

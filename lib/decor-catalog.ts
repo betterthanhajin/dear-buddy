@@ -23,6 +23,11 @@ export const CATALOG = [
 ] as const;
 export type ItemId = (typeof CATALOG)[number]['id'];
 export type Point = { x: number; y: number };
+export function clampItemCenter(position: Point, halfSize: Point): Point {
+  const x = Math.max(0, Math.min(.5, halfSize.x));
+  const y = Math.max(0, Math.min(.5, halfSize.y));
+  return { x: Math.max(x, Math.min(1 - x, position.x)), y: Math.max(y, Math.min(1 - y, position.y)) };
+}
 export type RoomState = { items: { id: ItemId; position: Point }[] };
 export const ROOM_KEY = 'dear-buddy.decor-room.v1';
 const clamp = (value: number) => Math.max(0, Math.min(1, value));

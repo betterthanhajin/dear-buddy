@@ -19,3 +19,10 @@ test('invalid saved room data is ignored', () => {
   assert.deepEqual(restoreRoom('{broken'), { items: [] });
   assert.deepEqual(restoreRoom(JSON.stringify({items:[{id:'unknown',position:{x:0,y:0}}]})), { items: [] });
 });
+
+
+test('item center stays inside measured room bounds', async () => {
+  const { clampItemCenter } = await import('../lib/decor-catalog.ts');
+  assert.deepEqual(clampItemCenter({x: -.2, y: 1.2}, {x: .1, y: .2}), {x: .1, y: .8});
+  assert.deepEqual(clampItemCenter({x: .2, y: .8}, {x: .7, y: .8}), {x: .5, y: .5});
+});

@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import { CHARACTER_KEY, characterNames, readCharacter, type Character } from '@/lib/characters';
 import BuddyRibbon from '@/components/BuddyRibbon';
 import { recordGrowth } from '@/lib/growth-history';
 import { useEffect, useState } from 'react';
@@ -12,12 +13,13 @@ import styles from './BuddyBath.module.css';
 
 const CARE_KEY = 'dear-buddy.tamagotchi.v1';
 export default function BuddyBath() {
+  const [character, setCharacter] = useState<Character>('seal');
   const [shop, setShop] = useState<ShopState>(() => restoreShop(null));
   const [buddy, setBuddy] = useState<TamagotchiState>(INITIAL_TAMAGOTCHI_STATE);
   const [ready, setReady] = useState(false);
   const [washing, setWashing] = useState(false);
   const [message, setMessage] = useState('비누로 버디를 뽀송하게 씻겨주세요.');
-  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setShop(restoreShop(localStorage.getItem(SHOP_KEY))); setBuddy(readDexStatus(localStorage.getItem(CARE_KEY), Date.now())); } catch { setMessage('저장된 정보를 불러오지 못했어요.'); } setReady(true); }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setCharacter(readCharacter(localStorage.getItem(CHARACTER_KEY)) ?? 'seal'); setShop(restoreShop(localStorage.getItem(SHOP_KEY))); setBuddy(readDexStatus(localStorage.getItem(CARE_KEY), Date.now())); } catch { setMessage('저장된 정보를 불러오지 못했어요.'); } setReady(true); }); return () => { active = false; }; }, []);
   useEffect(() => { if (!washing) return; const timer = setTimeout(() => setWashing(false), 2400); return () => clearTimeout(timer); }, [washing]);
   function wash() {
     if (!ready || washing) return;
@@ -45,7 +47,7 @@ export default function BuddyBath() {
     <p className={styles.intro}>따뜻한 물로 버디를 깨끗하게 씻겨주세요!</p>
     <section className={styles.device} aria-label="목욕 화면"><div className={styles.bezel}><div className={styles.scene}>
       <span className={`${styles.bubble} ${styles.bubble1}`} /><span className={`${styles.bubble} ${styles.bubble2}`} /><span className={`${styles.bubble} ${styles.bubble3}`} /><span className={`${styles.bubble} ${styles.bubble4}`} />
-      <div className={`${styles.buddy} ${washing ? styles.washing : ''}`} role="img" aria-label={washing ? '목욕하며 기뻐하는 버디' : '목욕을 기다리는 버디'}><BuddyRibbon /></div>
+      <div className={`${styles.buddy} ${styles[`character_${character}`]} ${washing ? styles.washing : ''}`} role="img" aria-label={washing ? `목욕하며 기뻐하는 ${characterNames[character]} 버디` : `목욕을 기다리는 ${characterNames[character]} 버디`}><BuddyRibbon /></div>
       <div className={styles.tub}><div className={styles.water}/><span>♥</span></div>
       {washing && <div className={styles.sparkle} aria-hidden="true">✦ ✧ ✦</div>}
     </div></div></section>

@@ -29,3 +29,7 @@
 .collection button.tile:focus-visible { outline: 3px solid #a85d64; outline-offset: 2px; }
 .characterHint, .selectionMessage { margin: 8px 0 0; color: #80685e; font-size: 11px; line-height: 1.5; }
 .selectionMessage:empty { display: none; }
+
+/* The activity strip represents the currently selected friend. */
+.actionCharacter_rabbit, .actionCharacter_penguin { background-image: url('/tamagotchi/new-buddies.png') !important; background-size: 200% 100% !important; background-position: left center !important; background-repeat: no-repeat; }
+.actionCharacter_penguin { background-position: right center !important; }

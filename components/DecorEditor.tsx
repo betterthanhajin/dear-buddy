@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import { CHARACTER_KEY, characterNames, readCharacter, type Character } from '@/lib/characters';
 import { useEffect, useState } from 'react';
 import RoomDecor from '@/components/RoomDecor';
 import BuddyRibbon from '@/components/BuddyRibbon';
@@ -13,12 +14,13 @@ import device from './TamagotchiDevice.module.css';
 const categories = ['전체', '벽지', '바닥', '러그', '가구', '장식', '조명', '장난감'] as const;
 export default function DecorEditor() {
   const [room, setRoom] = useState<RoomState>({items: []});
+  const [character, setCharacter] = useState<Character>('seal');
   const [shop, setShop] = useState<ShopState>(() => restoreShop(null));
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<ItemId | null>(null);
   const [category, setCategory] = useState<string>('전체');
   const [message, setMessage] = useState('아이템을 눌러 배치하고, 방 안에서 끌어 옮겨보세요.');
-  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setRoom(restoreRoom(localStorage.getItem(ROOM_KEY))); setShop(restoreShop(localStorage.getItem(SHOP_KEY))); } catch { setMessage('저장된 방을 불러오지 못했어요.'); } setLoaded(true); }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setCharacter(readCharacter(localStorage.getItem(CHARACTER_KEY)) ?? 'seal'); setRoom(restoreRoom(localStorage.getItem(ROOM_KEY))); setShop(restoreShop(localStorage.getItem(SHOP_KEY))); } catch { setMessage('저장된 방을 불러오지 못했어요.'); } setLoaded(true); }); return () => { active = false; }; }, []);
   useEffect(() => { if (!loaded) return; try { localStorage.setItem(ROOM_KEY, JSON.stringify(room)); } catch { Promise.resolve().then(() => setMessage('방을 저장하지 못했어요.')); } }, [room, loaded]);
   const chosen = CATALOG.find(item => item.id === selected);
   const visible = CATALOG.filter(item => (!('shopItem' in item) || !!shop.owned[item.shopItem as keyof typeof shop.owned]) && (category === '전체' || item.category === category));
@@ -29,7 +31,7 @@ export default function DecorEditor() {
     <section className={styles.device} aria-label="방 미리보기"><div className={styles.bezel}><div className={`${device.stage} ${styles.room}`}>
       <RoomDecor alwaysVisible enabled onInteract={() => setMessage('기존 소품도 방 안에서 끌어 옮길 수 있어요.')} onMove={() => setMessage('소품을 놓으면 위치가 저장돼요.')} onStorageError={() => setMessage('소품 위치를 저장하지 못했어요.')} />
       <DecorRoomItems room={room} setRoom={setRoom} selected={selected} onSelect={setSelected} editable />
-      <div className={styles.buddy} role="img" aria-label="방에 있는 버디"><BuddyRibbon /></div>
+      <div className={`${styles.buddy} ${styles[`character_${character}`]}`} role="img" aria-label={`방에 있는 ${characterNames[character]} 버디`}><BuddyRibbon /></div>
     </div></div></section>
     <section className={styles.catalog} aria-label="꾸미기 아이템"><div className={styles.categories} aria-label="아이템 종류">{categories.map(name => <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}</div>
       <div className={styles.itemPanel}><h2>{category === '전체' ? '꾸미기 아이템' : category}</h2><div className={styles.items}>{visible.map(item => <button type="button" key={item.id} aria-label={item.label} aria-pressed={selected === item.id} onClick={() => choose(item.id)}><span className={styles.art}><DecorArt id={item.id} /></span><span className={styles.itemName}>{item.label}</span>{room.items.some(entry => entry.id === item.id) && <span className={styles.check} aria-hidden="true">✓</span>}</button>)}</div>

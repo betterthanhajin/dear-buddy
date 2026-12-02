@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import { CHARACTER_KEY, characterNames, readCharacter, type Character } from '@/lib/characters';
 import { recordGrowth } from '@/lib/growth-history';
 import { useEffect, useState } from 'react';
 import { readDexStatus } from '@/lib/dex-profile';
@@ -8,13 +9,14 @@ import styles from './BuddyShop.module.css';
 
 const categories = ['전체', '식품', '장난감', '생활', '꾸미기', '액세서리'] as const;
 export default function BuddyShop() {
+  const [character, setCharacter] = useState<Character>('seal');
   const [shop, setShop] = useState<ShopState>(() => restoreShop(null));
   const [heart, setHeart] = useState<number | null>(null);
   const [category, setCategory] = useState<string>('전체');
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState('버디에게 필요한 아이템을 골라보세요.');
   const today = localDay(new Date());
-  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setShop(restoreShop(localStorage.getItem(SHOP_KEY))); setHeart(readDexStatus(localStorage.getItem('dear-buddy.tamagotchi.v1'), Date.now()).affection); } catch { setMessage('저장된 상점 정보를 불러오지 못했어요.'); } setLoaded(true); }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; Promise.resolve().then(() => { if (!active) return; try { setCharacter(readCharacter(localStorage.getItem(CHARACTER_KEY)) ?? 'seal'); setShop(restoreShop(localStorage.getItem(SHOP_KEY))); setHeart(readDexStatus(localStorage.getItem('dear-buddy.tamagotchi.v1'), Date.now()).affection); } catch { setMessage('저장된 상점 정보를 불러오지 못했어요.'); } setLoaded(true); }); return () => { active = false; }; }, []);
   function save(next: ShopState) { try { localStorage.setItem(SHOP_KEY, JSON.stringify(next)); setShop(next); return true; } catch { setMessage('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); return false; } }
   function purchase(id: ShopId) { const result = buyItem(shop, id); if (result.state === shop || save(result.state)) setMessage(result.message); }
   function toggleRibbon() { const equipped = !shop.ribbonEquipped; if (save(setRibbonEquipped(shop, equipped))) setMessage(equipped ? '버디에게 리본을 착용했어요.' : '리본을 잠시 벗었어요.'); }
@@ -31,7 +33,7 @@ export default function BuddyShop() {
   }
   return <main className={styles.page}>
     <header className={styles.top}><Link href="/" className={styles.back} aria-label="홈으로 돌아가기">←</Link><div className={styles.topRight}><span className={styles.heart}>♥ {heart ?? '—'}</span><span className={styles.coins}><b>●</b> {loaded ? shop.coins.toLocaleString() : '—'}</span></div></header>
-    <section className={styles.hero}><div className={styles.buddy} aria-hidden="true"/><div className={styles.heroText}><h1>상점</h1><p>우리 버디에게 필요한<br/>아이템을 만나보세요!</p></div><div className={styles.recommend}><span>오늘의 추천</span><div className={`${styles.icon} ${styles['fish-snack']}`} aria-hidden="true"/><small>생선 간식</small></div></section>
+    <section className={styles.hero}><div className={`${styles.buddy} ${styles[`character_${character}`]}`} role="img" aria-label={`${characterNames[character]} 버디`}/><div className={styles.heroText}><h1>상점</h1><p>우리 버디에게 필요한<br/>아이템을 만나보세요!</p></div><div className={styles.recommend}><span>오늘의 추천</span><div className={`${styles.icon} ${styles['fish-snack']}`} aria-hidden="true"/><small>생선 간식</small></div></section>
     <nav className={styles.categories} aria-label="상점 카테고리">{categories.map((name,index) => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}><span aria-hidden="true">{['▣','♨','◉','▤','✿','♡'][index]}</span> {name}</button>)}</nav>
     <div className={styles.live} role="status" aria-live="polite">{message}</div>
     <section className={styles.grid} aria-label="아이템 목록">{SHOP_ITEMS.filter(item => category === '전체' || category === item.category).map(item => {

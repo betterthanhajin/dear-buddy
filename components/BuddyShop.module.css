@@ -7,3 +7,6 @@
 .gift { display:flex; align-items:center; gap:9px; margin-top:14px; padding:12px; border:1px solid #dfc5b5; border-radius:13px; background:#fff5eb; }.giftIcon { color:#c98081; font-size:27px; }.gift h2 { margin:0 0 4px; font-size:13px; }.gift p { margin:0; color:#9a8275; font-size:10px; }.gift button { flex:none; margin-left:auto; padding:8px; border:1px solid #94ad7d; border-radius:8px; background:#d3e8ba; color:#506444; font-weight:bold; font-size:11px; cursor:pointer; }.gift button:disabled { opacity:.55; cursor:default; }
 .bottom { display:flex; justify-content:space-around; margin-top:12px; padding:12px 5px; border:1px solid #dfc7b9; border-radius:12px; background:#fffaf2; }.bottom a,.bottom > span { color:#80695d; text-decoration:none; font-size:15px; }.bottom > span { color:#b46f75; font-weight:bold; }.bottom a span,.bottom > span span { font-size:11px; }
 @media(max-width:360px) { .page { padding:10px; }.grid { gap:5px; }.card { padding-inline:4px; }.hero { min-height:112px; }.categories button { padding-inline:8px; }.gift { gap:6px; padding:8px; } }
+
+.character_rabbit, .character_penguin { background-image: url('/tamagotchi/new-buddies.png'); background-size: 200% 100%; background-position: left center; background-repeat: no-repeat; }
+.character_penguin { background-position: right center; }

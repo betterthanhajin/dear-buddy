@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   INITIAL_TAMAGOTCHI_STATE,
   petBuddy,
+  getPetFeedback,
   feedBuddy,
   restoreTamagotchiState,
   getFeedFeedback,
@@ -22,6 +23,11 @@ test("petBuddy increases affection and advances the reaction sequence", () => {
     energy: 64,
     reactionId: 1,
   });
+});
+
+test("pet feedback reflects whether affection can increase", () => {
+  assert.equal(getPetFeedback(98), "애정 +1");
+  assert.equal(getPetFeedback(99), "사랑이 가득해요!");
 });
 
 test("petBuddy caps affection at 99", () => {

@@ -12,6 +12,10 @@ export const INITIAL_TAMAGOTCHI_STATE: TamagotchiState = {
   reactionId: 0,
 };
 
+export function getPetFeedback(affection: number): string {
+  return affection < 99 ? "애정 +1" : "사랑이 가득해요!";
+}
+
 export function petBuddy(state: TamagotchiState): TamagotchiState {
   if (state.affection >= 99) {
     return state;

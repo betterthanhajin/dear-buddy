@@ -13,7 +13,7 @@ import { recordGrowth } from "@/lib/growth-history";
 import CareScreenView from "@/components/CareScreenView";
 import { useEffect, useState } from "react";
 
-import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, applyCareScreenAction, getCareStatus, interactWithDecor, petBuddy, restoreTamagotchiState, type CareScreen } from "@/lib/tamagotchi";
+import { INITIAL_TAMAGOTCHI_STATE, applyCareDecay, applyCareScreenAction, getCareStatus, interactWithDecor, getPetFeedback, petBuddy, restoreTamagotchiState, type CareScreen } from "@/lib/tamagotchi";
 
 import styles from "./TamagotchiDevice.module.css";
 
@@ -51,6 +51,8 @@ export default function TamagotchiDevice() {
   const [viewFeedback, setViewFeedback] = useState("");
   const [showDecorHint, setShowDecorHint] = useState(true);
   const [resting, setResting] = useState(false);
+  const [petMessage, setPetMessage] = useState("");
+  const [petSequence, setPetSequence] = useState(0);
   const [careMessage, setCareMessage] = useState("");
   const [careSequence, setCareSequence] = useState(0);
   useEffect(() => {
@@ -185,8 +187,8 @@ export default function TamagotchiDevice() {
             className={styles.srOnly}
             role="status"
           >
-            {state.reactionId > 0 || feedSequence > 0 || careSequence > 0
-              ? lastAction === "feed" ? `${feedMessage} 포만감 ${state.food}` : lastAction === "pet" ? `애정 수치가 ${state.affection}로 올랐어요` : lastAction === "decor" ? careMessage : `${careMessage} 기운 ${state.energy}`
+            {state.reactionId > 0 || feedSequence > 0 || careSequence > 0 || petSequence > 0
+              ? lastAction === "feed" ? `${feedMessage} 포만감 ${state.food}` : lastAction === "pet" ? petMessage : lastAction === "decor" ? careMessage : `${careMessage} 기운 ${state.energy}`
               : ""}
           </span>
 
@@ -200,21 +202,21 @@ export default function TamagotchiDevice() {
               <div
                 aria-label={`${characterNames[character]} 버디`}
                 role="img"
-                className={resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : state.reactionId > 0 ? `${styles.pet} ${styles.petReacting}` : styles.pet}
+                className={resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : (state.reactionId > 0 || petSequence > 0) ? `${styles.pet} ${styles.petReacting}` : styles.pet}
                 data-character={character}
-                key={`pet-${state.reactionId}`}
+                key={`pet-${state.reactionId}-${petSequence}`}
               ><BuddyRibbon />{need === "dirty" && <span className={styles.dirtMarks} aria-label="목욕이 필요한 버디" />}</div>
             </div>
             {lastAction === "feed" && feedSequence > 0 && feedMessage !== "배불러요!" ? (
               <span aria-hidden="true" className={styles.foodTreat} key={`food-${feedSequence}`} />
             ) : null}
-            {state.reactionId > 0 || feedSequence > 0 || careSequence > 0 ? (
+            {state.reactionId > 0 || feedSequence > 0 || careSequence > 0 || petSequence > 0 ? (
               <span
                 aria-hidden="true"
                 className={lastAction === "decor" ? `${styles.reaction} ${styles.decorReaction}` : styles.reaction}
-                key={`reaction-${state.reactionId}-${feedSequence}-${careSequence}`}
+                key={`reaction-${state.reactionId}-${feedSequence}-${careSequence}-${petSequence}`}
               >
-                {lastAction === "feed" ? feedMessage : lastAction === "pet" ? "LOVE +1" : careMessage}
+                {lastAction === "feed" ? feedMessage : lastAction === "pet" ? petMessage : careMessage}
               </span>
             ) : null}
           </div></div>
@@ -282,7 +284,7 @@ export default function TamagotchiDevice() {
           aria-label="버디 쓰다듬기"
           className={`${styles.control} ${styles.loveControl}`}
           disabled={!ready || resting}
-          onClick={() => { selectView("home"); setLastAction("pet"); if (state.affection < 99) { recordGrowth("pet"); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} } setState(petBuddy); }}
+          onClick={() => { selectView("home"); setLastAction("pet"); setPetMessage(getPetFeedback(state.affection)); setPetSequence((sequence) => sequence + 1); if (state.affection < 99) { recordGrowth("pet"); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} } setState(petBuddy); }}
           type="button"
         ></button>
         <button

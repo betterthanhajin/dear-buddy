@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { CHARACTER_KEY, characterNames, readCharacter, type Character } from '@/lib/characters';
 import { recordGrowth } from '@/lib/growth-history';
+import { writeStorageTransaction } from '@/lib/storage-transaction';
 import { useEffect, useState } from 'react';
 import { readDexStatus } from '@/lib/dex-profile';
 import { SHOP_ITEMS, SHOP_KEY, buyItem, claimGift, localDay, restoreShop, consumeSnack, setRibbonEquipped, type ShopId, type ShopState } from '@/lib/shop';
@@ -27,8 +28,8 @@ export default function BuddyShop() {
       const current = readDexStatus(localStorage.getItem(key), now);
       const result = consumeSnack(shop, current.food);
       if (result.state === shop) { setMessage(result.message); return; }
-      localStorage.setItem(key, JSON.stringify({food:result.food, affection:current.affection, energy:current.energy, lastUpdated:now}));
-      if (save(result.state)) { recordGrowth('feed'); setMessage(result.message); }
+      writeStorageTransaction(localStorage, [[key, JSON.stringify({food:result.food, affection:current.affection, energy:current.energy, lastUpdated:now})], [SHOP_KEY, JSON.stringify(result.state)]]);
+      setShop(result.state); recordGrowth('feed'); setMessage(result.message);
     } catch { setMessage('간식을 사용하지 못했어요.'); }
   }
   return <main className={styles.page}>

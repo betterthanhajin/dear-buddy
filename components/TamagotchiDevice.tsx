@@ -154,7 +154,7 @@ export default function TamagotchiDevice() {
   const need = getNeed(state.food, state.energy, cleanliness);
   return (
     <main className={styles.page}>
-      {choosing && <div className={styles.chooserBackdrop}><section className={styles.chooser} aria-label="첫 친구 선택"><h1>함께할 친구를 만나보세요</h1><p>마음에 드는 친구를 골라주세요</p><div className={styles.characterChoices}>{characters.map((choice) => <button key={choice} type="button" aria-pressed={character === choice} onClick={() => setCharacter(choice)}><span className={`${styles.choiceImage} ${styles[`choice_${choice}`]}`} /><span>{characterNames[choice]}</span></button>)}</div><button type="button" onClick={() => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character })); setChoosing(false); } catch { setStorageWarning("친구 선택을 저장하지 못했어요."); } }}>이 친구와 시작하기</button></section></div>}
+      {choosing && <div className={styles.chooserBackdrop}><section className={styles.chooser} aria-label="첫 친구 선택"><h1>함께할 친구를 만나보세요</h1><p>마음에 드는 친구를 골라주세요</p><div className={styles.characterChoices}>{characters.map((choice) => <button key={choice} type="button" aria-pressed={character === choice} onClick={() => setCharacter(choice)}><span className={`${styles.choiceImage} ${styles[`choice_${choice}`]}`} /><span>{characterNames[choice]}</span></button>)}</div><button type="button" onClick={() => { try { localStorage.setItem(CHARACTER_KEY, JSON.stringify({ character })); setChoosing(false); } catch { setStorageWarning("친구 선택을 저장하지 못했어요."); } }}>이 친구와 시작하기</button>{storageWarning ? <p role="alert">{storageWarning}</p> : null}</section></div>}
       <section aria-label="디어 버디 다마고치" className={styles.device}>
         <Image
           alt="핑크색 다마고치 TV 프레임"
@@ -200,7 +200,7 @@ export default function TamagotchiDevice() {
             <RoomDecor alwaysVisible enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
             <div className={resting || need === "sleepy" ? `${styles.idleMotion} ${styles.restingMotion}` : styles.idleMotion}>
               <div
-                aria-label={`${characterNames[character]} 버디`}
+                aria-label={`${resting || need === "sleepy" ? "잠자는 " : ""}${characterNames[character]} 버디`}
                 role="img"
                 className={resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : (state.reactionId > 0 || petSequence > 0) ? `${styles.pet} ${styles.petReacting}` : styles.pet}
                 data-character={character}
@@ -297,7 +297,7 @@ export default function TamagotchiDevice() {
           type="button"
         ></button>
       </section>
-      {storageWarning ? <p role="alert">{storageWarning}</p> : null}
+      {storageWarning && !choosing ? <p role="alert">{storageWarning}</p> : null}
     </main>
   );
 }

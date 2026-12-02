@@ -45,8 +45,8 @@ test("the animated pet and reaction use distinct React keys", () => {
     "utf8",
   );
 
-  assert.match(source, /key={`pet-\${state\.reactionId}`}/);
-  assert.match(source, /key={`reaction-\${state\.reactionId}-\${feedSequence}-\${careSequence}`}/);
+  assert.match(source, /key={`pet-\${state\.reactionId}-\${petSequence}`}/);
+  assert.match(source, /key={`reaction-\${state\.reactionId}-\${feedSequence}-\${careSequence}-\${petSequence}`}/);
 });
 
 test("the tamagotchi state is exposed to assistive technology", () => {

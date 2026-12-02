@@ -51,5 +51,6 @@
 .empty { padding: 12px; color: #927a6d; font-size: 12px; }
 .page { width: 100%; min-width: 0; }
 
-.character_rabbit, .character_penguin { background-image: url('/tamagotchi/new-buddies.png'); background-size: 200% 100%; background-position: left center; background-repeat: no-repeat; }
-.character_penguin { background-position: right center; }
+.character_rabbit, .character_penguin { background-size: 400% 100% !important; background-position: 0 0 !important; background-repeat: no-repeat; }
+.character_rabbit { background-image: url('/tamagotchi/rabbit-care.png') !important; }
+.character_penguin { background-image: url('/tamagotchi/penguin-care.png') !important; }

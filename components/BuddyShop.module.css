@@ -8,5 +8,6 @@
 .bottom { display:flex; justify-content:space-around; margin-top:12px; padding:12px 5px; border:1px solid #dfc7b9; border-radius:12px; background:#fffaf2; }.bottom a,.bottom > span { color:#80695d; text-decoration:none; font-size:15px; }.bottom > span { color:#b46f75; font-weight:bold; }.bottom a span,.bottom > span span { font-size:11px; }
 @media(max-width:360px) { .page { padding:10px; }.grid { gap:5px; }.card { padding-inline:4px; }.hero { min-height:112px; }.categories button { padding-inline:8px; }.gift { gap:6px; padding:8px; } }
 
-.character_rabbit, .character_penguin { background-image: url('/tamagotchi/new-buddies.png'); background-size: 200% 100%; background-position: left center; background-repeat: no-repeat; }
-.character_penguin { background-position: right center; }
+.character_rabbit, .character_penguin { background-size: 400% 100% !important; background-position: 0 0 !important; background-repeat: no-repeat; }
+.character_rabbit { background-image: url('/tamagotchi/rabbit-care.png') !important; }
+.character_penguin { background-image: url('/tamagotchi/penguin-care.png') !important; }

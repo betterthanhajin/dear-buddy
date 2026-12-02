@@ -23,13 +23,21 @@
 @media (max-width: 360px) { .page { padding-inline: 10px; }.monitorInner { min-height: 160px; padding: 7px; }.details { padding: 7px; }.details h2 { font-size: 14px; }.grid { grid-template-columns: 1fr; } }
 .history { list-style:none; margin:0; padding:0; }.history li { display:flex; justify-content:space-between; gap:10px; padding:12px 4px; border-bottom:1px dashed #eadbd0; font-size:12px; }.history time { color:#998378; font-size:10px; text-align:right; }
 .backup { margin-top:12px; padding:12px; border:1px solid #e5d0c3; border-radius:12px; background:#fff8f0; }.backup h2 { margin:0; font-size:13px; }.backup p,.backup span { color:#927c70; font-size:10px; }.backup div { display:flex; gap:8px; }.backup button { flex:1; padding:8px; border:1px solid #e1bcb3; border-radius:7px; background:#fbe0d9; color:#76554e; font-size:11px; }
-.character_rabbit, .character_penguin { background-image: url('/tamagotchi/new-buddies.png') !important; background-size: 200% 100% !important; background-position: left center !important; background-repeat: no-repeat; }
-.character_penguin { background-position: right center !important; }
+.character_rabbit, .character_penguin { background-size: 400% 100% !important; background-position: 0 0 !important; background-repeat: no-repeat; }
+.character_rabbit { background-image: url('/tamagotchi/rabbit-care.png') !important; }
+.character_penguin { background-image: url('/tamagotchi/penguin-care.png') !important; }
 .collection button.tile { cursor: pointer; color: inherit; font: inherit; }
 .collection button.tile:focus-visible { outline: 3px solid #a85d64; outline-offset: 2px; }
 .characterHint, .selectionMessage { margin: 8px 0 0; color: #80685e; font-size: 11px; line-height: 1.5; }
 .selectionMessage:empty { display: none; }
 
 /* The activity strip represents the currently selected friend. */
-.actionCharacter_rabbit, .actionCharacter_penguin { background-image: url('/tamagotchi/new-buddies.png') !important; background-size: 200% 100% !important; background-position: left center !important; background-repeat: no-repeat; }
-.actionCharacter_penguin { background-position: right center !important; }
+.actionCharacter_rabbit, .actionCharacter_penguin { background-size: 400% 100% !important; background-repeat: no-repeat; }
+.actionCharacter_rabbit { background-image: url('/tamagotchi/rabbit-care.png') !important; }
+.actionCharacter_penguin { background-image: url('/tamagotchi/penguin-care.png') !important; }
+.actionCharacter_rabbit.home, .actionCharacter_penguin.home { background-position: 0 0; }
+.actionCharacter_rabbit.feed, .actionCharacter_penguin.feed { background-position: 33.333% 0; }
+.actionCharacter_rabbit.play, .actionCharacter_penguin.play { background-position: 66.667% 0; }
+.actionCharacter_rabbit.rest, .actionCharacter_penguin.rest { background-position: 100% 0; }
+/* Keep Korean labels readable instead of breaking each word on narrow phones. */
+@media (max-width: 440px) { .grid { grid-template-columns: 1fr; } }

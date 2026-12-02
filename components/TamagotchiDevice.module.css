@@ -270,6 +270,7 @@
 }
 
 .restingMotion { animation: none; }
+.poseMotion { animation-play-state: paused; }
 
 .sleeping {
   animation: none;
@@ -683,4 +684,9 @@
 .pet.sleeping[data-character="rabbit"], .pet.sleeping[data-character="penguin"] { animation: none; background-size: 400% 100%; background-position: 100% 0; }
 .pet.sleeping[data-character="rabbit"] { background-image: url('/tamagotchi/rabbit-care.png'); }
 .pet.sleeping[data-character="penguin"] { background-image: url('/tamagotchi/penguin-care.png'); }
+.pet.actionPose[data-character="rabbit"], .pet.actionPose[data-character="penguin"] { animation: none; background-size: 400% 100%; }
+.pet.actionPose[data-character="rabbit"] { background-image: url('/tamagotchi/rabbit-care.png'); }
+.pet.actionPose[data-character="penguin"] { background-image: url('/tamagotchi/penguin-care.png'); }
+.pet.actionPose[data-pose="feed"] { background-position: 33.333% 0; }
+.pet.actionPose[data-pose="play"] { background-position: 66.667% 0; }
 @media (prefers-reduced-motion: reduce) { .pet[data-character], .pet.petReacting[data-character] { animation: none; } }

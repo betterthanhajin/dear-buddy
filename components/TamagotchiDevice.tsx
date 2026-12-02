@@ -51,6 +51,8 @@ export default function TamagotchiDevice() {
   const [viewFeedback, setViewFeedback] = useState("");
   const [showDecorHint, setShowDecorHint] = useState(true);
   const [resting, setResting] = useState(false);
+  const [actionPose, setActionPose] = useState<"feed" | "play" | null>(null);
+  const [poseSequence, setPoseSequence] = useState(0);
   const [petMessage, setPetMessage] = useState("");
   const [petSequence, setPetSequence] = useState(0);
   const [careMessage, setCareMessage] = useState("");
@@ -60,6 +62,11 @@ export default function TamagotchiDevice() {
     const timer = setTimeout(() => setResting(false), 2200);
     return () => clearTimeout(timer);
   }, [resting]);
+  useEffect(() => {
+    if (!actionPose) return;
+    const timer = setTimeout(() => setActionPose(null), 1400);
+    return () => clearTimeout(timer);
+  }, [actionPose, poseSequence]);
   const [feedMessage, setFeedMessage] = useState("");
   const [feedSequence, setFeedSequence] = useState(0);
   const [storageWarning, setStorageWarning] = useState("");
@@ -128,6 +135,7 @@ export default function TamagotchiDevice() {
     setView("home");
     setMenuOpen(false);
     const result = applyCareScreenAction(state, action);
+    if (result.state !== state && (action === "feed" || action === "play")) { setActionPose(action); setPoseSequence((sequence) => sequence + 1); } else { setActionPose(null); }
     if (result.state !== state) { recordGrowth(action); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} if (action === "play") { const next = afterPlay(cleanliness); setCleanliness(next); try { localStorage.setItem(CLEAN_KEY, String(next)); } catch { setStorageWarning("청결 상태를 저장하지 못했어요."); } } }
     setState(result.state);
     setLastAction(action);
@@ -198,16 +206,17 @@ export default function TamagotchiDevice() {
             {showDecorHint && need === "content" ? <span className={styles.decorHint}>소품을 눌러보거나 끌어보세요</span> : null}
             <SavedDecor enabled={ready && !resting} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
             <RoomDecor alwaysVisible enabled={ready && !resting} onInteract={handleDecor} onMove={() => setShowDecorHint(false)} onStorageError={() => setStorageWarning("소품 위치를 저장하지 못했어요.")} />
-            <div className={resting || need === "sleepy" ? `${styles.idleMotion} ${styles.restingMotion}` : styles.idleMotion}>
+            <div className={resting || need === "sleepy" ? `${styles.idleMotion} ${styles.restingMotion}` : actionPose && character !== "seal" ? `${styles.idleMotion} ${styles.poseMotion}` : styles.idleMotion}>
               <div
                 aria-label={`${resting || need === "sleepy" ? "잠자는 " : ""}${characterNames[character]} 버디`}
                 role="img"
-                className={resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : (state.reactionId > 0 || petSequence > 0) ? `${styles.pet} ${styles.petReacting}` : styles.pet}
+                className={`${resting || need === "sleepy" ? `${styles.pet} ${styles.sleeping}` : (state.reactionId > 0 || petSequence > 0) ? `${styles.pet} ${styles.petReacting}` : styles.pet} ${actionPose && character !== "seal" ? styles.actionPose : ""}`}
                 data-character={character}
+                data-pose={actionPose ?? undefined}
                 key={`pet-${state.reactionId}-${petSequence}`}
               ><BuddyRibbon />{need === "dirty" && <span className={styles.dirtMarks} aria-label="목욕이 필요한 버디" />}</div>
             </div>
-            {lastAction === "feed" && feedSequence > 0 && feedMessage !== "배불러요!" ? (
+            {character === "seal" && lastAction === "feed" && feedSequence > 0 && feedMessage !== "배불러요!" ? (
               <span aria-hidden="true" className={styles.foodTreat} key={`food-${feedSequence}`} />
             ) : null}
             {state.reactionId > 0 || feedSequence > 0 || careSequence > 0 || petSequence > 0 ? (
@@ -284,7 +293,7 @@ export default function TamagotchiDevice() {
           aria-label="버디 쓰다듬기"
           className={`${styles.control} ${styles.loveControl}`}
           disabled={!ready || resting}
-          onClick={() => { selectView("home"); setLastAction("pet"); setPetMessage(getPetFeedback(state.affection)); setPetSequence((sequence) => sequence + 1); if (state.affection < 99) { recordGrowth("pet"); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} } setState(petBuddy); }}
+          onClick={() => { selectView("home"); setLastAction("pet"); setActionPose(null); setPetMessage(getPetFeedback(state.affection)); setPetSequence((sequence) => sequence + 1); if (state.affection < 99) { recordGrowth("pet"); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} } setState(petBuddy); }}
           type="button"
         ></button>
         <button

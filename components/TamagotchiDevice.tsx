@@ -6,6 +6,8 @@ import RoomDecor from "@/components/RoomDecor";
 import SavedDecor from "@/components/SavedDecor";
 import BuddyRibbon from "@/components/BuddyRibbon";
 import { CLEAN_KEY, afterPlay, getNeed, readCleanliness } from "@/lib/buddy-needs";
+import { PROGRESS_KEY, readCareCount, levelForCare } from "@/lib/progress";
+import { GROWTH_KEY, readGrowth } from "@/lib/growth-history";
 import { recordGrowth } from "@/lib/growth-history";
 import CareScreenView from "@/components/CareScreenView";
 import { useEffect, useState } from "react";
@@ -35,6 +37,7 @@ function MenuIcon({ name }: { name: "home" | "feed" | "play" | "rest" | "decorat
 export default function TamagotchiDevice() {
   const [state, setState] = useState(INITIAL_TAMAGOTCHI_STATE);
   const [lastAction, setLastAction] = useState<"pet" | "feed" | "play" | "rest" | "decor">("pet");
+  const [level, setLevel] = useState(1);
   const [cleanliness, setCleanliness] = useState(100);
   const [ready, setReady] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(0);
@@ -59,6 +62,7 @@ export default function TamagotchiDevice() {
     Promise.resolve().then(() => {
       if (!active) return;
       try {
+        setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY), readGrowth(localStorage.getItem(GROWTH_KEY)).length)));
         setCleanliness(readCleanliness(localStorage.getItem(CLEAN_KEY)));
         const saved = localStorage.getItem("dear-buddy.tamagotchi.v1");
         let timestamp: number | undefined;
@@ -114,7 +118,7 @@ export default function TamagotchiDevice() {
     setView("home");
     setMenuOpen(false);
     const result = applyCareScreenAction(state, action);
-    if (result.state !== state) { recordGrowth(action); if (action === "play") { const next = afterPlay(cleanliness); setCleanliness(next); try { localStorage.setItem(CLEAN_KEY, String(next)); } catch { setStorageWarning("청결 상태를 저장하지 못했어요."); } } }
+    if (result.state !== state) { recordGrowth(action); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} if (action === "play") { const next = afterPlay(cleanliness); setCleanliness(next); try { localStorage.setItem(CLEAN_KEY, String(next)); } catch { setStorageWarning("청결 상태를 저장하지 못했어요."); } } }
     setState(result.state);
     setLastAction(action);
     setViewFeedback(result.message);
@@ -160,7 +164,7 @@ export default function TamagotchiDevice() {
 
         <div className={styles.screen}>
           <header className={styles.hud}>
-            {view === "home" ? <span>Lv.01</span> : <button className={styles.backHome} type="button" onClick={() => selectView("home")}>홈</button>}
+            {view === "home" ? <span>Lv.{String(level).padStart(2,"0")}</span> : <button className={styles.backHome} type="button" onClick={() => selectView("home")}>홈</button>}
             {view !== "home" ? <strong className={styles.viewTitle}>{view === "feed" ? "밥주기" : view === "play" ? "놀아주기" : "잠자기"}</strong> : null}
             <span>LOVE {state.affection}</span>
             <span className={styles.careHint}>{ready ? getCareStatus(state) : "버디를 살펴보고 있어요"}</span>
@@ -274,7 +278,7 @@ export default function TamagotchiDevice() {
           aria-label="버디 쓰다듬기"
           className={`${styles.control} ${styles.loveControl}`}
           disabled={!ready || resting}
-          onClick={() => { selectView("home"); setLastAction("pet"); if (state.affection < 99) recordGrowth("pet"); setState(petBuddy); }}
+          onClick={() => { selectView("home"); setLastAction("pet"); if (state.affection < 99) { recordGrowth("pet"); try { setLevel(levelForCare(readCareCount(localStorage.getItem(PROGRESS_KEY)))); } catch {} } setState(petBuddy); }}
           type="button"
         ></button>
         <button

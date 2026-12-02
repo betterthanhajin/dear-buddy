@@ -675,7 +675,9 @@
 .chooser h1 { margin: 0; font-size: 20px; }.chooser p { font-size: 13px; }.chooser button { cursor: pointer; color: inherit; font: inherit; }
 .chooser > button { margin-top: 18px; padding: 10px 20px; border: 1px solid #cb8f87; border-radius: 10px; background: #f7c9be; font-weight: 700; }
 .characterChoices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }.characterChoices button { min-width: 0; padding: 6px; border: 2px solid #ead4c7; border-radius: 12px; background: #fffaf3; }.characterChoices button[aria-pressed="true"] { border-color: #d48683; background: #fce1d9; }.choiceImage { display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; image-rendering: pixelated; }.choice_seal { background-image: url('/tamagotchi/idle-expressions.png'); background-size: 400% 100%; }.choice_rabbit, .choice_penguin { background-image: url('/tamagotchi/new-buddies.png'); background-size: 200% 100%; }.choice_penguin { background-position: 100% 0; }
-.pet[data-character="rabbit"], .pet[data-character="penguin"] { animation: character-sway 2s ease-in-out infinite; background-image: url('/tamagotchi/new-buddies.png'); background-size: 200% 100%; background-position: left center; }
-.pet[data-character="penguin"] { background-position: right center; }
-@keyframes character-sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+/* Keep the feet on the same baseline as Buddy moves across the room. */
+.pet[data-character="rabbit"], .pet[data-character="penguin"] { animation: walk-frames 8s steps(1, end) infinite; background-size: 400% 100%; background-position: 0 0; }
+.pet[data-character="rabbit"] { background-image: url('/tamagotchi/rabbit-walk.png'); }
+.pet[data-character="penguin"] { background-image: url('/tamagotchi/penguin-walk.png'); }
+.pet.sleeping[data-character="rabbit"], .pet.sleeping[data-character="penguin"] { animation: none; background-position: 0 0; }
 @media (prefers-reduced-motion: reduce) { .pet[data-character] { animation: none; } }
